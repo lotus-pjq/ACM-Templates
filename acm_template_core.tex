@@ -1,0 +1,3070 @@
+\documentclass[UTF8,zihao=5,a4paper,twocolumn]{ctexart}
+
+% bottom 必须明显大于 footskip，否则 fancyhdr 页码会落到纸张下边缘。
+\usepackage[a4paper,top=13mm,bottom=13mm,left=9mm,right=9mm,columnsep=6mm,headsep=3mm,footskip=6mm]{geometry}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{fvextra}
+\usepackage{hyperref}
+\usepackage{bookmark}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{amsmath,amssymb,array}
+\usepackage{tabularx,adjustbox,environ,newunicodechar}
+
+\IfFontExistsTF{DejaVu Sans Mono}{\setmonofont[Scale=0.9]{DejaVu Sans Mono}}{}
+\newunicodechar{≡}{\ensuremath{\equiv}}
+\newunicodechar{≤}{\ensuremath{\le}}
+\newunicodechar{≥}{\ensuremath{\ge}}
+\newunicodechar{φ}{\ensuremath{\varphi}}
+\newunicodechar{→}{\ensuremath{\to}}
+\newunicodechar{↔}{\ensuremath{\leftrightarrow}}
+\newunicodechar{×}{\ensuremath{\times}}
+\NewEnviron{FitDisplay}{%
+  \[\adjustbox{max width=\linewidth}{$\displaystyle\BODY$}\]%
+}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  urlcolor=blue,
+  pdfstartview=FitH,
+  pdftitle={ICPC 赛时核心板},
+  pdfauthor={Lotus}
+}
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{2}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1.5pt}
+\setlist{nosep,leftmargin=1.5em}
+\sloppy
+\emergencystretch=2em
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.55em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{8pt}{4pt}
+\titlespacing*{\subsection}{0pt}{6pt}{2pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{ICPC 赛时核心板}
+\fancyhead[R]{\nouppercase{\leftmark}}
+\fancyfoot[C]{\thepage/\pageref{LastPage}}
+\setlength{\headheight}{13pt}
+
+\definecolor{codeframe}{RGB}{125,125,125}
+% 两个参数分别是代码字号、行距。长表达式已在源码的符号边界主动换行。
+% breakanywhere 仅作为长注释/字符串等内容的排版兜底，不改动代码本身。
+\DefineVerbatimEnvironment{ACMCode}{Verbatim}{
+  fontsize=\fontsize{8.6pt}{9pt}\selectfont,
+  numbers=left,
+  numbersep=3pt,
+  frame=single,
+  rulecolor=\color{codeframe},
+  framesep=2mm,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={},
+  tabsize=4,
+  obeytabs=true,
+  samepage=false
+}
+
+% 短代码行复用测宽时排好的盒子，长行仍由 fvextra 折行。
+% 若 fvextra 的实现不匹配，则继续用它的默认排版逻辑。
+\makeatletter
+\let\ACM@FastCodeLine\FV@ListProcessLine@Break
+\patchcmd{\ACM@FastCodeLine}
+  {\parbox[t]{\FV@LineWidth}{\noindent\strut\FV@ObeyTabs{\FancyVerbFormatText{#1}}\strut}}
+  {\hbox to\FV@LineWidth{\strut\unhcopy\FV@LineBox\strut\hss}}
+  {\AddToHook{env/ACMCode/begin}{\let\FV@ListProcessLine@Break\ACM@FastCodeLine}}{}
+\patchcmd{\ACM@FastCodeLine}
+  {\FV@iffp{\the\wd\FV@LineBox}>{\FV@LineWidth}{1}{\FV@iffp{\the\wd\FV@LineBox}<{0}{1}{0}}}
+  {\ifdim\wd\FV@LineBox>\FV@LineWidth 1\else\ifdim\wd\FV@LineBox<\z@ 1\else 0\fi\fi}
+  {}{}
+\makeatother
+
+\newcommand{\ModuleIntro}[1]{%
+  \par\small\textit{#1}\par\normalsize
+}
+
+\newcommand{\TemplateInfo}[3]{%
+  \Needspace{7\baselineskip}%
+  \par\small
+  \textbf{用途：}#1\par
+  \textbf{复杂度：}#2\par
+  \textbf{注意：}#3\par
+  \normalsize
+}
+
+\newenvironment{TheoryBlock}{%
+  \par\small
+  \setlength{\parskip}{2.5pt}%
+  \setlength{\abovedisplayskip}{4pt}%
+  \setlength{\belowdisplayskip}{4pt}%
+  \hrule height 0.4pt
+  \vspace{3pt}%
+}{%
+  \vspace{2pt}%
+  \hrule height 0.4pt
+  \par\normalsize
+}
+
+\newenvironment{AlgorithmDetails}{%
+  \par\small
+  \leftskip=0.7em
+  \rightskip=0.7em
+}{%
+  \par\normalsize
+}
+
+\title{ICPC 赛时核心板}
+\author{Lotus}
+\date{}
+
+
+\begin{document}
+\section*{ICPC 赛时核心板}
+\tableofcontents
+
+\clearpage
+\section{速查与调试}
+
+\begin{TheoryBlock}
+\textbf{编译与对拍}\par
+GNU++17 调试编译：
+\begin{ACMCode}
+g++ -std=gnu++17 -O1 -g -Wall -Wextra \
+    -fsanitize=address,undefined \
+    -fno-sanitize-recover=all a.cpp -o a
+g++ -std=gnu++17 -O2 -Wall -Wextra a.cpp -o a
+/usr/bin/time -v ./a < max.in
+\end{ACMCode}
+前一条在支持检测器的环境使用，后一条接近评测配置。
+对拍固定随机种子，失败时保留输入、期望和实测输出。
+提交前检查下标、初始状态、无穷大、常数项、空区间和多测重置。\par
+\textbf{时间、内存与栈}\par
+最大数据按题目限制测。节点池核算 \texttt{sizeof(Node)} 乘容量，向量还要计入扩容和其他结构。
+用链状树压测 DFS 深度；深度可能达到点数时优先用显式栈。
+浮点排序按有限原坐标字典序；容差用于几何谓词。\par
+\textbf{公共环境}\par
+代码默认可使用 GNU++17 的 \texttt{bits/stdc++.h} 和 \texttt{using namespace std}。
+如片段注明依赖，先复制对应定义。含 \texttt{\#define int long long} 的旧接口单独使用，
+组合多段时优先给需要宽整数的字段明确写类型。
+未内置的 \texttt{N} 是按题设填写的数组容量。数组采用 1 下标时需预留第 0 项，
+差分等访问 \texttt{r+1} 的接口还需预留末端一项。
+\end{TheoryBlock}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】\_\_int128 输入输出}
+\TemplateInfo{读写有符号 128 位整数，常用于大整数乘积、叉积和模乘的中间结果。}{与十进制位数成正比}{整理补充；支持完整有符号 128 位范围；读取失败时置 cin.fail()。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}本块实现：读写有符号 128 位整数，常用于大整数乘积、叉积和模乘的中间结果。\par
+\textbf{怎么用：}主要可调用入口为\texttt{read128(...)}、\texttt{print128(...)}。复制时同时保留这些函数依赖的类型、常量和全局数组；先完成初始化函数，再执行查询或更新函数。\par
+\textbf{例：}输入 -170141183460469231731687303715884105728，读后打印仍为原值。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+using i128=__int128_t;
+using u128=__uint128_t;
+i128 read128(){
+	string s;
+	if(!(cin>>s)) return 0;
+	bool neg=s[0]=='-';
+	size_t p=neg||s[0]=='+';
+	const u128 top=u128(1)<<127;
+	u128 limit=neg?top:top-1,x=0;
+	if(p==s.size()){
+		cin.setstate(ios::failbit);return 0;
+	}
+	for(;p<s.size();p++){
+		int d=s[p]-'0';
+		if(d<0||d>9||x>(limit-d)/10){
+			cin.setstate(ios::failbit);return 0;
+		}
+		x=x*10+d;
+	}
+	if(!neg) return i128(x);
+	if(x==top) return -i128(top-1)-1;
+	return -i128(x);
+}
+void print128(i128 x){
+	u128 v=u128(x);
+	if(x<0) cout<<'-',v=u128(0)-v;
+	string s;
+	do{s.push_back('0'+v%10);v/=10;}while(v);
+	reverse(s.begin(),s.end());
+	cout<<s;
+}
+\end{ACMCode}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】STL 二分：下标、严格前驱与严格后继}
+\TemplateInfo{对升序vector统一返回0下标位置。}{每次 $O(\log n)$，空间 $O(1)$}{整理补充；a必须升序；pre/nxt返回-1表示不存在；允许重复值。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}lb为首个 $\ge x$，ub为首个 $>x$；严格前驱是lb前一项，严格后继就是ub。\par
+\textbf{怎么用：}直接调用 lb/ub/pre/nxt。相等元素个数为 ub(a,x)-lb(a,x)，不小于x的个数为 a.size()-lb(a,x)。若要值而不是下标，先判断返回值不是-1。\par
+\textbf{例：}升序 [1,2,2,4] 中查 2，lb=1，ub=3。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+int lb(const vector<int> &a,int x){
+	return lower_bound(a.begin(),a.end(),x)-a.begin();
+}
+int ub(const vector<int> &a,int x){
+	return upper_bound(a.begin(),a.end(),x)-a.begin();
+}
+int pre(const vector<int> &a,int x){ //最后一个<x
+	int p=lb(a,x);
+	return p?p-1:-1;
+}
+int nxt(const vector<int> &a,int x){ //第一个>x
+	int p=ub(a,x);
+	return p<(int)a.size()?p:-1;
+}
+\end{ACMCode}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】整数域上下除法取整}
+\TemplateInfo{用于整数域上下除法取整的竞赛实现。}{见代码中的具体操作与调用方式}{cpp.json 原始片段；保留自现有 cpp.json；复制前检查依赖、数组大小、下标约定和需要清空的全局状态。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}本块实现：用于整数域上下除法取整的竞赛实现。\par
+\textbf{怎么用：}主要可调用入口为\texttt{floor\_div(...)}、\texttt{ceil\_div(...)}。复制时同时保留这些函数依赖的类型、常量和全局数组；先完成初始化函数，再执行查询或更新函数。\par
+\textbf{例：}b 非零且商可用 64 位表示。-5 除 2，下取整 -3、上取整 -2。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+long long floor_div(long long a,long long b){
+	long long r=a%b;
+	return a/b-(r!=0&&((r<0)!=(b<0)));
+}
+long long ceil_div(long long a,long long b){
+	long long r=a%b;
+	return a/b+(r!=0&&((r<0)==(b<0)));
+}
+\end{ACMCode}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】一维前缀和与差分}
+\TemplateInfo{支持静态区间和，以及多次区间加后统一还原数组。}{预处理和还原 $O(n)$，查询或修改 $O(1)$}{整理补充；数组采用 1 下标；差分修改 [l,r] 时写 d[r+1]-=k。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}本块实现：支持静态区间和，以及多次区间加后统一还原数组。\par
+\textbf{怎么用：}主要可调用入口为\texttt{init(...)}、\texttt{query(...)}、\texttt{change(...)}、\texttt{build(...)}。复制时同时保留这些函数依赖的类型、常量和全局数组；先完成初始化函数，再执行查询或更新函数。\par
+\textbf{例：}1 下标，N 至少为 n+2，累加须在位宽内。[2,3] 的 query(1,2)=5。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+int a[N],pre[N],d[N];
+void init(int n){
+	for(int i=1;i<=n;i++) pre[i]=pre[i-1]+a[i];
+}
+int query(int l,int r){return pre[r]-pre[l-1];}
+void change(int l,int r,int k){d[l]+=k,d[r+1]-=k;}
+void build(int n){
+	for(int i=1;i<=n;i++) d[i]+=d[i-1],a[i]+=d[i];
+}
+\end{ACMCode}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】二维前缀和}
+\TemplateInfo{预处理矩阵后在常数时间查询任意闭矩形的元素和。}{预处理 $O(nm)$，查询 $O(1)$}{整理补充；矩形参数为左上 (x1,y1)、右下 (x2,y2)，均为闭区间。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}本块实现：预处理矩阵后在常数时间查询任意闭矩形的元素和。\par
+\textbf{怎么用：}主要可调用入口为\texttt{init(...)}、\texttt{query(...)}。复制时同时保留这些函数依赖的类型、常量和全局数组；先完成初始化函数，再执行查询或更新函数。\par
+\textbf{例：}1 下标，第 0 行列为 0；矩阵和须在位宽内。仅一个值 7 时，query(1,1,1,1)=7。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+int a[N][N],s[N][N];
+void init(int n,int m){
+	for(int i=1;i<=n;i++)
+		for(int j=1;j<=m;j++)
+			s[i][j]=s[i-1][j]+s[i][j-1]
+				-s[i-1][j-1]+a[i][j];
+}
+int query(int x1,int y1,int x2,int y2){
+	return s[x2][y2]-s[x1-1][y2]-s[x2][y1-1]
+		+s[x1-1][y1-1];
+}
+\end{ACMCode}
+
+\clearpage
+\section{数据结构与离线}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】并查集}
+\TemplateInfo{用于并查集的竞赛实现。}{均摊近似 $O(\alpha(n))$}{整理补充；节点编号 1..n；按大小合并并压缩路径。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}用于并查集的竞赛实现。\par
+\textbf{怎么用：}\texttt{DSU d(3); d.merge(1,2);} 后 \texttt{d.find(1)==d.find(2)}。已同集合时合并返回 false。\par
+\textbf{例：}DSU(3) 中合并 1、2 后，两者的 find 返回同一代表。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+struct DSU {
+	vector<int> p,siz;
+	explicit DSU(int n):p(n+1),siz(n+1,1){
+		iota(p.begin(),p.end(),0);
+	}
+	int find(int u){
+		while(u!=p[u]) u=p[u]=p[p[u]];
+		return u;
+	}
+	bool merge(int u,int v){
+		u=find(u);v=find(v);
+		if(u==v) return false;
+		if(siz[u]<siz[v]) swap(u,v);
+		p[v]=u;siz[u]+=siz[v];
+		return true;
+	}
+};
+\end{ACMCode}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】可撤销并查集}
+\TemplateInfo{支持合并以及撤销到历史版本，适合线段树分治和离线动态连通性。}{合并 $O(\log n)$，撤销 $O(1)$}{整理补充；不能路径压缩。init(n) 初始化，snap() 记版本，merge(x,y) 合并，rollback(s) 回退；undo() 撤销一次合并，要求栈非空。同集合合并也记录空操作。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}按大小合并使树高为 $O(\log n)$；栈保存本次挂接的根与父集合原大小，逆序恢复。不能使用路径压缩。\par
+\textbf{怎么用：}每组先 \texttt{init(n)}；典型写法：\texttt{int s=snap(); merge(u,v); ...; rollback(s);}。\texttt{find(u)==find(v)} 判连通，\texttt{siz[find(u)]} 取集合大小。\texttt{undo()} 撤销一次合并尝试，要求栈非空；同集合的空操作也占一个版本。\par
+\textbf{例：}1 下标，N>n；保存 snap，合并 1、2，再回滚后两点分离。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+int fa[N],siz[N];
+vector<pair<int,int>> stk;
+void init(int n){
+	stk.clear();
+	for(int i=1;i<=n;i++) fa[i]=i,siz[i]=1;
+}
+int find(int x){while(x!=fa[x]) x=fa[x];return x;}
+int snap(){return stk.size();}
+bool merge(int x,int y){
+	x=find(x),y=find(y);
+	if(x==y){stk.push_back({0,0});return 0;}
+	if(siz[x]>siz[y]) swap(x,y);
+	stk.push_back({x,siz[y]});
+	fa[x]=y,siz[y]+=siz[x];
+	return 1;
+}
+void undo(){
+	auto [x,s]=stk.back();stk.pop_back();
+	if(x) siz[fa[x]]=s,fa[x]=x;
+}
+void rollback(int s){while((int)stk.size()>s) undo();}
+\end{ACMCode}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】树状数组：多实例简版}
+\TemplateInfo{需要同时维护多棵树状数组时，使用轻量结构体隔离状态。}{单次 $O(\log n)$，每棵树空间 $O(N)$}{整理补充；全局定义 fenwick a,b；分别 a.init(n)、b.init(n)，其余直接 a.change(x,k)、a.query(l,r)。1 下标，N 大数组不要放在栈上。单棵树用后面的全局数组版。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}与单树版本相同，每个实例分别持有上界 $n$ 和树状数组 $s$；只有确实需要多棵树时才选择此版。\par
+\textbf{怎么用：}全局定义的 \texttt{a,b} 可直接用：\texttt{a.init(n); b.init(m);}，随后 \texttt{a.change(x,k)} 单点加，\texttt{a.query(x)} 求前缀，\texttt{a.query(l,r)} 求闭区间和。两棵树允许不同大小；再次 \texttt{init} 会清空对应实例。\par
+\textbf{例：}定义 N>n，1 下标且前缀和须在位宽内。init(3) 后在 2 加 4，query(1,3)=4。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+struct fenwick{
+	int n,s[N];
+	void init(int m){n=m;fill(s,s+n+1,0);}
+	void change(int x,int k){
+		if(!x) return;
+		for(;x<=n;x+=x&-x) s[x]+=k;
+	}
+	int query(int x){
+		int res=0;
+		for(;x;x-=x&-x) res+=s[x];
+		return res;
+	}
+	int query(int l,int r){
+		return query(r)-query(l-1);
+	}
+}a,b;
+\end{ACMCode}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】树状数组：区间加与区间和}
+\TemplateInfo{普通数组双 BIT，支持闭区间加、前缀和及闭区间和。}{修改、查询均 $O(\log n)$，空间 $O(N)$}{整理补充；独立模板。数组从 1 开始，N 大于 n。按数值范围使用 64 位或更宽的类型。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}两棵树分别维护 $d_i$ 和 $i d_i$，前缀查询计算 $P(x)=(x+1)\sum_{i\le x}d_i-\sum_{i\le x}i d_i$。区间和为 $P(r)-P(l-1)$。\par
+\textbf{怎么用：}设好 \texttt{n}，清空 \texttt{s,t}。有初值时令 $a_0=0$，逐个调用 \texttt{change(i,a[i]-a[i-1])} 写入差分。用 \texttt{change(l,r,k)} 给闭区间加 $k$，\texttt{query(l,r)} 求区间和，\texttt{query(x,x)} 取单点。全零时 \texttt{change(2,5,3)} 后 \texttt{query(3,5)} 返回 9。\par
+\textbf{例：}全零数组把 [2,3] 加 4，query(1,3)=8；检查下标乘差分是否溢出。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+int n,s[N],t[N];
+void change(int x,int k){
+	if(!x) return;
+	int v=x*k;
+	for(;x<=n;x+=x&-x) s[x]+=k,t[x]+=v;
+}
+void change(int l,int r,int k){
+	change(l,k);
+	if(r<n) change(r+1,-k);
+}
+int query(int x){
+	int k=x+1,res=0;
+	for(;x;x-=x&-x) res+=k*s[x]-t[x];
+	return res;
+}
+int query(int l,int r){return query(r)-query(l-1);}
+\end{ACMCode}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】ST表}
+\TemplateInfo{用于ST表的竞赛实现。}{预处理 $O(n\log n)$，查询 $O(1)$}{cpp.json 原始片段；静态区间最小值，1 下标；先填 a[1..n] 再 init(n)。LOG 必须严格大于 floor(log2(n))，多测重新 init。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}$f_{j,i}=\min(f_{j-1,i},f_{j-1,i+2^{j-1}})$。令 $k=\lfloor\log_2(r-l+1)\rfloor$，用左右两个长 $2^k$ 的块覆盖查询区间。\par
+\textbf{怎么用：}填好 \texttt{a[1..n]} 后调用 \texttt{init(n)}，\texttt{query(l,r)} 返回闭区间最小值，要求 $1\le l\le r\le n$。求最大值时把两处 \texttt{min} 都改为 \texttt{max}；这类重叠查询不能直接改为求和。\par
+\textbf{例：}[5,2,4] 的 query(1,3)=2。先定义 N>n，LOG>floor(log2(n))。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+const int LOG=21; //n<2^21，更大时调大LOG
+int a[N],f[LOG][N];
+void init(int n){
+	for(int i=1;i<=n;i++) f[0][i]=a[i];
+	for(int j=1;(1LL<<j)<=n;j++)
+		for(int i=1;i+(1LL<<j)-1<=n;i++)
+			f[j][i]=min(f[j-1][i],
+				f[j-1][i+(1LL<<(j-1))]);
+}
+int query(int l,int r){
+	int k=__lg(r-l+1);
+	return min(f[k][l],f[k][r-(1LL<<k)+1]);
+}
+\end{ACMCode}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】线段树1}
+\TemplateInfo{用于线段树1的竞赛实现。}{建树 $O(n)$，单次操作 $O(\log n)$}{cpp.json 原始片段；维护区间加与区间和，lazy 标记表示加法。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}本块实现：用于线段树1的竞赛实现。\par
+\textbf{怎么用：}这是可独立运行或题型化的程序骨架：先按题意修改输入、常量和 \texttt{solve/main} 中的占位逻辑，再用样例和极小边界测试。可复用入口还有\texttt{up(...)}、\texttt{down(...)}、\texttt{build(...)}、\texttt{update(...)}、\texttt{query(...)}。\par
+\textbf{例：}1 下标。[1,2] 的区间 [1,2] 加 3 后，区间和为 9；检查累加和长度乘权。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+#include<bits/stdc++.h>
+using namespace std;
+#define int long long
+#define ls x<<1
+#define rs x<<1|1
+#define endl '\n'
+const int N=2e5+5;
+struct node{
+	int l,r,sum;
+	int add;	
+}t[N<<2];
+void up(int x){t[x].sum=t[ls].sum+t[rs].sum;}
+int a[N];
+void down(int x){
+	if(t[x].add){
+		t[ls].add+=t[x].add;
+		t[rs].add+=t[x].add;
+		t[ls].sum+=(t[ls].r-t[ls].l+1)*t[x].add;
+		t[rs].sum+=(t[rs].r-t[rs].l+1)*t[x].add;
+		t[x].add=0;
+	}
+}
+void build(int x,int l,int r){
+	if(l==r){t[x]={l,r,a[l],0};return;}
+	t[x].l=l,t[x].r=r,t[x].add=0;
+	int mid=(l+r)>>1;
+	build(ls,l,mid);
+	build(rs,mid+1,r);
+	up(x);
+}
+void update(int x,int l,int r,int k){
+	if(l<=t[x].l&&t[x].r<=r){
+		t[x].sum+=(t[x].r-t[x].l+1)*k;
+		t[x].add+=k;
+		return;
+	}
+	int mid=(t[x].l+t[x].r)>>1;
+	down(x);
+	if(l<=mid) update(ls,l,r,k);
+	if(mid<r) update(rs,l,r,k);
+	up(x);
+}
+int query(int x,int l,int r){
+	if(l<=t[x].l&&t[x].r<=r){return t[x].sum;}
+	int mid=(t[x].l+t[x].r)>>1;
+	int res=0;
+	down(x);
+	if(l<=mid) res+=query(ls,l,r);
+	if(mid<r) res+=query(rs,l,r);
+	return res;
+}
+signed main(){
+	ios::sync_with_stdio(false);
+	cin.tie(0);
+	int n,m;cin>>n>>m;
+	for(int i=1;i<=n;i++) cin>>a[i];
+	build(1,1,n);
+	for(int i=1;i<=m;i++){
+		int op;cin>>op;
+		if(op==1){
+			int x,y,k;cin>>x>>y>>k;
+			update(1,x,y,k);
+		}else{
+			int x,y;cin>>x>>y;
+			cout<<query(1,x,y)<<endl;
+		}
+	}
+}
+\end{ACMCode}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】动态开点线段树}
+\TemplateInfo{用于动态开点线段树的竞赛实现。}{单次操作 $O(\log V)$}{整理补充；区间初始为 1；闭区间 1..n，支持覆盖 0 或 1；节点随访问分配，子编号 32 位。容量按 vector 的实际峰值核算。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}用于动态开点线段树的竞赛实现。\par
+\textbf{怎么用：}空子树代表全 1；合并按各自真实区间长度计算。调用 \texttt{Seg t(2); t.change(1,1,0);} 后 \texttt{t.ones()} 为 1。\par
+\textbf{例：}n=2，把 [1,1] 置 0 后，未置零的数量为 1。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+#include<bits/stdc++.h>
+using namespace std;
+struct Seg {
+	using ll=long long;
+	using Id=uint32_t;
+	struct Node {
+		ll sum; Id ls=0,rs=0; int8_t tag=1;
+	};
+	vector<Node> t{{0}};
+	// 0 表示尚未开点，区间全为 1
+	ll n;
+	Id root=0;
+	explicit Seg(ll n):n(n){}
+	void apply(Id p,ll len,int value){
+		t[p].sum=len*value;
+		t[p].tag=value;
+	}
+	Id set_all(Id p,ll len,int value){
+		if(!p){
+			if(value==1) return 0;
+			assert(t.size()<=numeric_limits<Id
+				>::max());
+			p=static_cast<Id>(t.size());
+			t.push_back({0});
+		}
+		apply(p,len,value);
+		return p;
+	}
+	ll sum(Id p,ll len) const{return p?t[p].sum:len;}
+	Id change(Id p,ll l,ll r,ll x,ll y,int value){
+		if(x<=l&&r<=y) return set_all(p,r-l+1,value);
+		if(!p){
+			assert(t.size()<=numeric_limits<Id
+				>::max());
+			p=static_cast<Id>(t.size());
+			t.push_back({r-l+1});
+		}
+		ll m=l+(r-l)/2;
+		Id a=t[p].ls,b=t[p].rs;
+		int tag=t[p].tag;
+		if(tag!=-1){
+			a=set_all(a,m-l+1,tag);
+			b=set_all(b,r-m,tag);
+		}
+		if(x<=m) a=change(a,l,m,x,y,value);
+		if(y>m) b=change(b,m+1,r,x,y,value);
+		t[p]={sum(a,m-l+1)+sum(b,r-m),a,b,-1};
+		return p;
+	}
+	void change(ll l,ll r,int value){
+		assert(1<=l&&l<=r&&r<=n
+			&&(value==0||value==1));
+		root=change(root,1,n,l,r,value);
+	}
+	ll ones() const{return sum(root,n);}
+};
+signed main(){
+	ios::sync_with_stdio(false);cin.tie(nullptr);
+	long long n,q;cin>>n>>q;
+	Seg t(n);
+	while(q--){
+		long long l,r;int op;cin>>l>>r>>op;
+		t.change(l,r,op==1);
+		cout<<n-t.ones()<<'\n';
+	}
+}
+\end{ACMCode}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】区间最大公约数(线段树)}
+\TemplateInfo{用于区间最大公约数(线段树)的竞赛实现。}{见代码中的具体操作与调用方式}{cpp.json 原始片段；下标 1..n，区间加、区间 GCD；差分、前缀和与 GCD 幅值须可用有符号 64 位表示。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}$\gcd(a_l,\Delta_{l+1},\ldots,\Delta_r)$；空差分段贡献 0。\par
+\textbf{怎么用：}查询 $[l,l]$ 返回更新后的 $|a_l|$。例如数组 $[7]$ 的单点查询得到 7。\par
+\textbf{例：}[3,8,14] 的 [2,3] 加 6 后，Q 2 2 得 14。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+#include<bits/stdc++.h>
+using namespace std;
+#define int long long
+#define endl '\n'
+#define ls x<<1
+#define rs x<<1|1
+const int N=2e5+5;
+int n,m,a[N],b[N];
+struct node{
+	int l,r;
+	int sum,g;//差分序列区间和，最大公约数
+}tr[N<<2];
+int gcd(int a,int b){
+	int tmp;
+	while(b!=0){tmp=a%b;a=b;b=tmp;}
+	return a;
+}
+void pushup(node&x,node l,node r){
+	x.sum=l.sum+r.sum;
+	x.g=gcd(l.g,r.g);
+}
+void build(int x,int l,int r){
+	tr[x]={l,r,b[l],b[l]};
+	if(l==r) return;
+	int mid=(l+r)>>1;
+	build(ls,l,mid);
+	build(rs,mid+1,r);
+	pushup(tr[x],tr[ls],tr[rs]);
+}
+void change(int x,int pos,int val){
+	if(tr[x].l==tr[x].r){
+		tr[x].sum+=val;tr[x].g+=val;return;
+	}
+	int mid=(tr[x].l+tr[x].r)>>1;
+	if(pos<=mid) change(ls,pos,val);
+	else change(rs,pos,val);
+	pushup(tr[x],tr[ls],tr[rs]); 
+}
+node query(int x,int l,int r){
+	if(l>r) return {};
+	if(l<=tr[x].l&&tr[x].r<=r) return tr[x];
+	int mid=(tr[x].l+tr[x].r)>>1;
+	if(r<=mid) return query(ls,l,r);
+	if(l>mid) return query(rs,l,r);
+	node tmp;
+	pushup(tmp,query(ls,l,mid),query(rs,mid+1,r));
+	return tmp;
+}
+signed main(){
+	ios::sync_with_stdio(false);
+	cin.tie(nullptr);
+	cin>>n>>m;
+	for(int i=1;i<=n;i++) cin>>a[i];
+	for(int i=1;i<=n;i++) b[i]=a[i]-a[i-1];
+	build(1,1,n);
+	char op;int l,r,d;
+	while(m--){
+		cin>>op>>l>>r;
+		if(op=='C'){
+			cin>>d;
+			change(1,l,d);
+			if(r+1<=n) change(1,r+1,-d);
+		}else{
+			node L=query(1,1,l),R=query(1,l+1,r);
+			cout<<abs(gcd(L.sum,R.g))<<endl;
+		}
+	}
+	return 0;
+}
+\end{ACMCode}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】CDQ 三维偏序}
+\TemplateInfo{统计每个三维点被多少个坐标均不大于它的点支配。}{$O(n\log^2 n)$}{整理补充；三维均为 <=；输入为有符号 64 位坐标。按输入顺序返回结果，默认排除自身。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}先按 $(x,y,z)$ 字典序分组，第三维压缩到从 1 开始；按 $y$ 归并时用 BIT 统计 $z\le z_j$。\par
+\textbf{怎么用：}\texttt{dominance(p)} 按原输入顺序返回计数，传 \texttt{true} 计入自身。输入 $(1,2,2),(1,1,1),(1,1,1)$ 得 $[2,1,1]$。\par
+\textbf{例：}[(1,2,2),(1,1,1),(1,1,1)] 排除自身时得到 [2,1,1]。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+vector<int> dominance(
+	const vector<array<long long,3>>&p,
+					  bool self=false){
+	struct Point{long long y;int z,id,cnt;};
+	vector<long long> zs;
+	int n=p.size();
+	vector<int> ord(n),group(n),ans(n);
+	iota(ord.begin(),ord.end(),0);
+	sort(ord.begin(),ord.end(),[&](int i,int j){
+		return p[i]<p[j];
+	});
+	for(auto v:p) zs.push_back(v[2]);
+	sort(zs.begin(),zs.end());
+	zs.erase(unique(zs.begin(),zs.end()),zs.end());
+	vector<Point> a;
+	for(int i=0;i<n;i++){
+		int j=ord[i];
+		if(i==0||p[j]!=p[ord[i-1]]){
+			int z=lower_bound(
+				zs.begin(),zs.end(),p[j][2])
+				-zs.begin()+1;
+			a.push_back({p[j][1],z,(int)a.size(),0});
+		}
+		++a.back().cnt;
+		group[j]=a.back().id;
+	}
+	vector<Point> tmp(a.size());
+	vector<int> bit(zs.size()+1),count(a.size());
+	for(auto v:a) count[v.id]=v.cnt-(self?0:1);
+	auto add=[&](int z,int x){
+		for(;z<(int)bit.size();z+=z&-z) bit[z]+=x;
+	};
+	auto ask=[&](int z){
+		int sum=0;
+		for(;z;z-=z&-z) sum+=bit[z];
+		return sum;
+	};
+	auto cdq=[&](auto&& solve,int l,int r)->void{
+		if(r-l<=1) return;
+		int mid=l+(r-l)/2;
+		solve(solve,l,mid);solve(solve,mid,r);
+		int i=l,k=l;
+		for(int j=mid;j<r;j++){
+			while(i<mid&&a[i].y<=a[j].y){
+				add(a[i].z,a[i].cnt);
+				tmp[k++]=a[i++];
+			}
+			count[a[j].id]+=ask(a[j].z);
+			tmp[k++]=a[j];
+		}
+		for(int t=l;t<i;t++) add(a[t].z,-a[t].cnt);
+		while(i<mid) tmp[k++]=a[i++];
+		copy(tmp.begin()+l,tmp.begin()+r,a.begin()+l);
+	};
+	cdq(cdq,0,a.size());
+	for(int i=0;i<n;i++) ans[i]=count[group[i]];
+	return ans;
+}
+\end{ACMCode}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】扫描线：矩形面积并与周长并}
+\TemplateInfo{一次扫描同时计算轴对齐矩形并集的面积和周长。}{$O(n\log n)$，空间 $O(n)$}{整理补充；矩形按连续半开区域 [x1,x2)*[y1,y2) 处理，退化矩形被忽略。返回 \_\_int128；同 x 必须先加入后删除才能正确计算竖边。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}面积累加覆盖长度乘横向宽度；横边累加两倍覆盖段数乘宽度；竖边逐事件累加覆盖长度变化绝对值。\par
+\textbf{怎么用：}构造 \texttt{vector<Rect>} 后调用 \texttt{rectunion}，读取 \texttt{area/per}；用 128 位输出函数打印。全局 \texttt{v/tr} 每次调用自动清空；与其他线段树择一抄写或改名。\par
+\textbf{例：}[0,2)×[0,1) 的面积为 2、周长为 6；坐标差须可用 64 位表示。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+using ll=long long;
+using lll=__int128;
+#define ls x<<1
+#define rs x<<1|1
+struct Rect{ll x1,y1,x2,y2;};
+struct Res{lll area=0,per=0;};
+struct node{
+	int cnt=0,num=0;
+	ll len=0;
+	bool lc=0,rc=0;
+};
+vector<ll> v;
+vector<node> tr;
+//cnt：整段覆盖次数；len：覆盖长度；num：连续段数；lc/rc：两端是否覆盖
+void pushup(int x,int l,int r){
+	if(tr[x].cnt){
+		tr[x].len=v[r+1]-v[l];
+		tr[x].num=tr[x].lc=tr[x].rc=1;
+	}else if(l==r){
+		tr[x].len=tr[x].num=tr[x].lc=tr[x].rc=0;
+	}else{
+		tr[x].len=tr[ls].len+tr[rs].len;
+		tr[x].num=tr[ls].num+tr[rs].num
+			-(tr[ls].rc&&tr[rs].lc);
+		tr[x].lc=tr[ls].lc,tr[x].rc=tr[rs].rc;
+	}
+}
+void change(int x,int l,int r,int ql,int qr,int k){
+	if(ql<=l&&r<=qr){
+		tr[x].cnt+=k;pushup(x,l,r);return;
+	}
+	int mid=(l+r)>>1;
+	if(ql<=mid) change(ls,l,mid,ql,qr,k);
+	if(qr>mid) change(rs,mid+1,r,ql,qr,k);
+	pushup(x,l,r);
+}
+Res rectunion(const vector<Rect> &a){
+	struct event{ll x,l,r;int k;};
+	vector<event> e;
+	v.clear(),tr.clear();
+	for(auto [x1,y1,x2,y2]:a) if(x1<x2&&y1<y2){
+		e.push_back({x1,y1,y2,1}),
+			e.push_back({x2,y1,y2,-1});
+		v.push_back(y1),v.push_back(y2);
+	}
+	if(e.empty()) return {};
+	sort(v.begin(),v.end());
+	v.erase(unique(v.begin(),v.end()),v.end());
+	sort(e.begin(),e.end(),[](event a,event b){
+		return a.x!=b.x?a.x<b.x:a.k>b.k; //同x先加后删
+	});
+	tr.resize(v.size()<<2);
+	Res ans;
+	ll pre=e[0].x;
+	for(auto [x,l,r,k]:e){
+		ans.area+=(lll)tr[1].len*(x-pre);
+		ans.per+=(lll)2*tr[1].num*(x-pre);
+		ll old=tr[1].len;
+		int L=lower_bound(v.begin(),v.end(),l)
+			-v.begin();
+		int R=lower_bound(v.begin(),v.end(),r)
+			-v.begin()-1;
+		change(1,0,(int)v.size()-2,L,R,k);
+		ans.per+=abs(tr[1].len-old);
+		pre=x;
+	}
+	return ans;
+}
+\end{ACMCode}
+
+\clearpage
+\section{图与树}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】BFS 与 01-BFS}
+\TemplateInfo{分别处理无权图最短路和边权仅为 0/1 的最短路。}{均为 $O(n+m)$}{整理补充；按邻接表下标编号，返回距离，不可达为 -1。bfs01 的边为 \{终点, 0 或 1\}。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}本块实现：分别处理无权图最短路和边权仅为 0/1 的最短路。\par
+\textbf{怎么用：}主要可调用入口为\texttt{bfs(...)}。复制时同时保留这些函数依赖的类型、常量和全局数组；先完成初始化函数，再执行查询或更新函数。\par
+\textbf{例：}0→1 权 1，0→2 权 0，2→1 权 0。bfs01 从 0 得 [0,0,0]。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+vector<int> bfs(const vector<vector<int>>&g,int s){
+	vector<int> dis(g.size(),-1);
+	queue<int> q;q.push(s);dis[s]=0;
+	while(!q.empty()){
+		int u=q.front();q.pop();
+		for(auto v:g[u]) if(dis[v]==-1){
+			dis[v]=dis[u]+1;q.push(v);
+		}
+	}
+	return dis;
+}
+vector<int> bfs01(const vector<vector<pair<int,
+	int>>>&g,int s){
+	vector<int> dis(g.size(),-1);
+	deque<pair<int,int>> q;
+	q.push_front({s,0});dis[s]=0;
+	while(!q.empty()){
+		auto [u,du]=q.front();q.pop_front();
+		if(du!=dis[u]) continue;
+		for(auto [v,w]:g[u]) if(
+			dis[v]==-1||dis[v]>du+w){
+			dis[v]=du+w;
+			if(w==0) q.push_front({v,dis[v]});
+			else q.push_back({v,dis[v]});
+		}
+	}
+	return dis;
+}
+\end{ACMCode}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】堆优化 Dijkstra}
+\TemplateInfo{在边权非负的图上计算单源最短路。}{堆优化 $O((n+m)\log n)$}{整理补充；边权非负，有限最短路须严格小于 LLONG\_MAX；main 的不可达输出按题意改。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}在边权非负的图上计算单源最短路。\par
+\textbf{怎么用：}边为 \texttt{\{v,w\}}，返回全体距离，\texttt{INF} 表示不可达。两条连续的权为 $6\cdot10^8$ 的边给出 $1.2\cdot10^9$。\par
+\textbf{例：}1→2→3，两条边各为 600000000，从 1 到 3 为 1200000000。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+#include<bits/stdc++.h>
+using namespace std;
+using ll=long long;
+using Edge=pair<int,ll>;  // {终点, 权值}
+constexpr ll INF=numeric_limits<ll>::max();
+vector<ll> dijkstra(
+	const vector<vector<Edge>>&g,int s){
+	vector<ll> d(g.size(),INF);
+	using Item=pair<ll,int>;
+	priority_queue<Item,vector<Item>,greater<Item>> q;
+	d[s]=0;q.push({0,s});
+	while(!q.empty()){
+		auto [du,u]=q.top();q.pop();
+		if(du!=d[u]) continue;
+		for(auto [v,w]:g[u]){
+			assert(w>=0);
+			if(w>=INF-du) continue;
+			ll nd=du+w;
+			if(nd<d[v]){
+				d[v]=nd;
+				q.push({nd,v});
+			}
+		}
+	}
+	return d;
+}
+signed main(){
+	ios::sync_with_stdio(false);cin.tie(nullptr);
+	int n,m,s;cin>>n>>m>>s;
+	vector<vector<Edge>> g(n+1);
+	while(m--){
+		int u,v;ll w;cin>>u>>v>>w;
+		g[u].push_back({v,w});
+	}
+	auto d=dijkstra(g,s);
+	for(int i=1;i<=n;i++) cout
+		<<(d[i]==INF?1061109567:d[i])<<' ';
+}
+\end{ACMCode}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】拓扑排序}
+\TemplateInfo{得到有向无环图的拓扑序，并顺便判断是否存在有向环。}{$O(n+m)$}{整理补充；邻接表 0 下标。若返回长度小于 g.size()，则原图存在环。字典序最小版改用小根堆。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}本块实现：得到有向无环图的拓扑序，并顺便判断是否存在有向环。\par
+\textbf{怎么用：}主要可调用入口为\texttt{topo(...)}。复制时同时保留这些函数依赖的类型、常量和全局数组；先完成初始化函数，再执行查询或更新函数。\par
+\textbf{例：}0→1 返回 [0,1]。再加 1→0 后返回空序列。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+vector<int> topo(const vector<vector<int>>&g){
+	queue<int> q;vector<int> ans;
+	vector<int> deg(g.size());
+	for(auto &adj:g) for(int v:adj) ++deg[v];
+	for(int i=0;i<(int)g.size();i++) if(
+		!deg[i]) q.push(i);
+	while(!q.empty()){
+		int u=q.front();q.pop();ans.push_back(u);
+		for(int v:g[u]) if(--deg[v]==0) q.push(v);
+	}
+	return ans;
+}
+\end{ACMCode}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】Kruskal 最小生成树}
+\TemplateInfo{按边权从小到大合并连通块，求无向图最小生成树权值。}{$O(m\log m)$}{整理补充；最终使用边数不足 n-1 说明图不连通；边结构中的 u、v 为端点。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}本块实现：按边权从小到大合并连通块，求无向图最小生成树权值。\par
+\textbf{怎么用：}先按代码声明或实例化\texttt{Edge}；主要入口为\texttt{find(...)}、\texttt{kruskal(...)}。调用前设置数组上界、模数、根节点等全局参数；多测时按代码语义清空对象和全局状态。\par
+\textbf{例：}1 下标，N>n，权值和须在位宽内。两点唯一边权 7 时，返回 7。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+struct Edge{int u,v,w;};
+int fa[N];
+int find(int x){return fa[x]==x?x:fa[x]=find(fa[x]);}
+int kruskal(int n,vector<Edge> e){
+	sort(e.begin(),e.end(),[](Edge a,Edge b){
+		return a.w<b.w;
+	});
+	for(int i=1;i<=n;i++) fa[i]=i;
+	int ans=0,cnt=0;
+	for(auto [u,v,w]:e){
+		u=find(u),v=find(v);
+		if(u==v) continue;
+		fa[u]=v,ans+=w,cnt++;
+	}
+	return cnt==n-1?ans:-1;
+}
+\end{ACMCode}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】Tarjan 强连通分量}
+\TemplateInfo{SCC 核心 + 缩点}{$O(n+m)$；缩点去重 $O(m\log m)$}{整理补充；全局数组短接口；依赖见公式/原理与怎么用；同名核心段按模型选择，不能全部直接拼接。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}有向图；点编号 $1\ldots n$，$n<N$。显式 DFS 栈与 SCC 分量栈分开。\par
+\textbf{怎么用：}每组读边前 \texttt{init\_scc(n)}；读边时同时写 \texttt{e[u]}、\texttt{eg}，然后 \texttt{get\_scc(n); build\_dag();}。缩点图可重复构建。\par
+\textbf{例：}1 下标，N>n，使用显式栈。双向 1↔2 的两个点属于同一 SCC。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+const int N=5e5+5;
+vector<int> e[N],g[N],dcc[N];
+vector<pair<int,int>> eg;
+int dfn[N],low[N],stk[N],bel[N];
+int tim,top,tot,scc_lim;
+void init_scc(int n){
+	for(int i=1;i<=tot;i++) g[i].clear(),
+		dcc[i].clear();
+	for(int i=0;i<=max(n,scc_lim);i++){
+		e[i].clear();
+		dfn[i]=low[i]=bel[i]=0;
+	}
+	eg.clear();tim=top=tot=0;scc_lim=n;
+}
+void tarjan(int u){
+	vector<pair<int,int>> st;
+	auto push=[&](int v){
+		dfn[v]=low[v]=++tim;stk[++top]=v;
+		st.push_back({v,0});
+	};
+	push(u);
+	while(!st.empty()){
+		auto &[x,i]=st.back();
+		if(i<(int)e[x].size()){
+			int v=e[x][i++];
+			if(!dfn[v]) push(v);
+			else if(!bel[v]) low[x]=
+				min(low[x],dfn[v]);
+			continue;
+		}
+		int v=x;
+		if(low[v]==dfn[v]){
+			++tot;int w;
+			do{
+				w=stk[top--];bel[w]=tot;
+				dcc[tot].push_back(w);
+			}while(w!=v);
+		}
+		st.pop_back();
+		if(!st.empty()){
+			int f=st.back().first;
+			low[f]=min(low[f],low[v]);
+		}
+	}
+}
+void get_scc(int n){
+	scc_lim=max(scc_lim,n);
+	for(int i=1;i<=n;i++) if(!dfn[i]) tarjan(i);
+}
+void build_dag(){
+	for(int i=1;i<=tot;i++) g[i].clear();
+	vector<pair<int,int>> a;
+	for(auto [u,v]:eg) if(bel[u]!=bel[v])
+		a.push_back({bel[u],bel[v]});
+	sort(a.begin(),a.end());
+	a.erase(unique(a.begin(),a.end()),a.end());
+	for(auto [u,v]:a) g[u].push_back(v);
+}
+\end{ACMCode}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】Tarjan：2-SAT 短接口}
+\TemplateInfo{2-SAT 接口（可选）}{$O(n+m)$}{整理补充；全局数组短接口；依赖见公式/原理与怎么用；同名核心段按模型选择，不能全部直接拼接。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}依赖 SCC；变量为 $0\ldots n-1$，要求 $2n<N$。\par
+\textbf{怎么用：}每组先 \texttt{init\_2sat(n)}。用 \texttt{add\_or(x,a,y,b)} 添加 $(x=a)\lor(y=b)$；用 \texttt{add\_imp} 加逻辑蕴含及逆否边。另有强制、等价、异或、两个文字至多一真。最后 \texttt{solve\_2sat(n,ans)}。\par
+\textbf{例：}复制 SCC 核心。init\_2sat(2) 后令两个变量不等，并强制第 0 个为真，得到 [1,0]。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+//变量i：点2*i表示false，2*i+1表示true
+int id(int x,int v){return x*2+v;}
+void imply(int u,int v){
+	e[u].push_back(v);eg.push_back({u,v});
+}
+// 单条图边
+void add_imp(int u,int v){imply(u,v);imply(v^1,u^1);}
+void add_or(int x,bool a,int y,bool b){
+	add_imp(id(x,a)^1,id(y,b));
+}
+void force(int x,bool a){add_or(x,a,x,a);}
+void add_eq(int x,int y){
+	add_or(x,0,y,1);add_or(x,1,y,0);
+}
+void add_xor(int x,int y){
+	add_or(x,1,y,1);add_or(x,0,y,0);
+}
+void at_most_one(int u,int v){add_imp(u,v^1);}
+// 传入文字编号；vars 为下一个可用的变量编号
+void at_most_one(const vector<int>& a,int& vars){
+	if(a.size()<2) return;
+	int pre=id(vars++,1);
+	add_imp(a[0],pre);
+	for(int i=1;i+1<(int)a.size();i++){
+		int cur=id(vars++,1);
+		add_imp(pre,cur);add_imp(a[i],cur);
+		add_imp(a[i],pre^1);
+		pre=cur;
+	}
+	add_imp(a.back(),pre^1);
+}
+void init_2sat(int n){
+	assert(n>0&&n<=(N-1)/2);
+	init_scc(2*n-1);
+}
+bool solve_2sat(int n,vector<int>& ans){
+	scc_lim=max(scc_lim,2*n-1);
+	for(int i=0;i<2*n;i++) if(!dfn[i]) tarjan(i);
+	ans.resize(n);
+	for(int i=0;i<n;i++){
+		if(bel[i*2]==bel[i*2+1]) return 0;
+		ans[i]=bel[i*2]>bel[i*2+1];
+	}
+	return 1;
+}
+\end{ACMCode}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】Tarjan：桥的原边编号版}
+\TemplateInfo{桥：原边编号版（推荐）}{$O(n+m)$}{整理补充；全局数组短接口；依赖见公式/原理与怎么用；同名核心段按模型选择，不能全部直接拼接。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}$n<N,m<M$，原边编号 $1\ldots m$。支持重边、自环与非连通图。显式 DFS 栈。\par
+\textbf{怎么用：}每组先 \texttt{init\_bridge(n,m)}，再 \texttt{add\_edge(i,u,v)}、\texttt{get\_bridge(n)}。输出 \texttt{bdg[i]}、\texttt{cut[u]}、\texttt{pieces[u]}；另保留 DFS 父边和子树区间。\par
+\textbf{例：}两点之间有两条不同编号的平行边时，两条都不是桥；点、边编号从 1 开始。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+const int N=5e5+5,M=2e6+5;
+struct edge{int v,id;};
+vector<edge> e[N];
+int U[M],V[M],dfn[N],low[N],tim;
+bool bdg[M];
+int fa[N],pe[N],rt[N],out[N],ord[N],sep[N],pieces[N];
+int cc,bridge_n,bridge_m;
+bool cut[N];
+void init_bridge(int n,int m){
+	for(int i=1;i<=max(n,bridge_n);i++){
+		e[i].clear();dfn[i]=low[i]=sep[i]=pieces[i]=0;
+		fa[i]=pe[i]=rt[i]=out[i]=0;cut[i]=0;
+	}
+	fill(bdg+1,bdg+max(m,bridge_m)+1,0);
+	tim=cc=0;bridge_n=n;bridge_m=m;
+}
+void add_edge(int id,int u,int v){
+	bridge_m=max(bridge_m,id);
+	U[id]=u;V[id]=v;
+	e[u].push_back({v,id});
+	e[v].push_back({u,id});
+}
+void tarjan(int u,int parent_edge){
+	vector<pair<int,int>> st;
+	auto push=[&](int v,int f,int id){
+		fa[v]=f;pe[v]=id;rt[v]=u;
+		dfn[v]=low[v]=++tim;ord[tim]=v;
+		st.push_back({v,0});
+	};
+	push(u,0,parent_edge);
+	while(!st.empty()){
+		auto &[x,i]=st.back();
+		if(i<(int)e[x].size()){
+			auto [v,id]=e[x][i++];
+			if(id==pe[x]) continue;
+			if(!dfn[v]) push(v,x,id);
+			else low[x]=min(low[x],dfn[v]);
+			continue;
+		}
+		int v=x,f=fa[x];
+		out[v]=tim;
+		pieces[v]=sep[v]+(f!=0);
+		cut[v]=pieces[v]>1;
+		st.pop_back();
+		if(f){
+			low[f]=min(low[f],low[v]);
+			if(low[v]>dfn[f]) bdg[pe[v]]=1;
+			if(low[v]>=dfn[f]) ++sep[f];
+		}
+	}
+}
+void get_bridge(int n){
+	bridge_n=max(bridge_n,n);
+	for(int i=1;i<=n;i++) if(!dfn[i]) ++cc,
+		tarjan(i,0);
+}
+\end{ACMCode}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】桥与边双连通分量}
+\TemplateInfo{边双染色 + 桥树 + 补边}{$O(n+m)$}{整理补充；全局数组短接口；依赖见公式/原理与怎么用；同名核心段按模型选择，不能全部直接拼接。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}依赖“桥：原边编号版”。边双使用显式栈，桥树可能是一片森林。\par
+\textbf{怎么用：}每组 \texttt{init\_edcc(n)}；求桥后再 \texttt{get\_edcc(n); build\_tree(m);}。连通图可用 \texttt{add\_to\_2ecc()} 求补边条数。\par
+\textbf{例：}复制原边编号版。三角形接一条桥时，缩成两个边双、一条桥树边。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+vector<int> dcc[N],tr[N];
+int bel[N],tot,deg[N];
+void init_edcc(int n){
+	fill(bel+1,bel+n+1,0);
+	for(int i=1;i<=tot;i++){
+		dcc[i].clear();tr[i].clear();deg[i]=0;
+	}
+	tot=0;
+}
+void dfs(int u){
+	vector<int> st{u};bel[u]=tot;
+	while(!st.empty()){
+		int x=st.back();st.pop_back();
+		dcc[tot].push_back(x);
+		for(auto [v,id]:e[x]) if(!bdg[id]&&!bel[v]){
+			bel[v]=tot;st.push_back(v);
+		}
+	}
+}
+void get_edcc(int n){
+	for(int i=1;i<=n;i++) if(!bel[i]) ++tot,dfs(i);
+}
+void build_tree(int m){
+	for(int i=1;i<=tot;i++) tr[i].clear(),deg[i]=0;
+	for(int i=1;i<=m;i++) if(bdg[i]){
+		int u=bel[U[i]],v=bel[V[i]];
+		tr[u].push_back(v);tr[v].push_back(u);
+		deg[u]++;deg[v]++;
+	}
+}
+//原图连通：至少补多少条边，使图变成边双连通图
+int add_to_2ecc(){
+	if(tot==1) return 0;
+	int leaf=0;
+	for(int i=1;i<=tot;i++) leaf+=(deg[i]==1);
+	return (leaf+1)/2;
+}
+\end{ACMCode}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】割点与点双连通分量}
+\TemplateInfo{点双 + 割点（点栈版）}{$O(n+m)$}{整理补充；全局数组短接口；依赖见公式/原理与怎么用；同名核心段按模型选择，不能全部直接拼接。输入自环先丢弃，重边可保留；支持孤立点。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}无向图、原边编号从 1 起，显式 DFS 栈；自环不单独建块。\par
+\textbf{怎么用：}每组先 \texttt{init\_vdcc(n)}，将无向边写入两侧邻接表，再 \texttt{get\_vdcc(n)}；\texttt{dcc[1..tot]} 为点双，\texttt{cut[u]} 为割点。\par
+\textbf{例：}链 1–2–3 有两个点双，2 是割点。单独选这段建图。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+const int N=5e5+5;
+struct edge{int v,id;};
+vector<edge> e[N];
+vector<int> dcc[N];
+int dfn[N],low[N],stk[N];
+int tim,top,tot,vdcc_lim;
+bool cut[N];
+void init_vdcc(int n){
+	for(int i=1;i<=max(n,vdcc_lim);i++){
+		e[i].clear();dcc[i].clear();
+		dfn[i]=low[i]=0;cut[i]=0;
+	}
+	tim=top=tot=0;vdcc_lim=n;
+}
+void tarjan(int u,int pe){
+	struct frame{int u,pe,i,son;};
+	vector<frame> st;
+	auto push=[&](int v,int id){
+		dfn[v]=low[v]=++tim;stk[++top]=v;
+		st.push_back({v,id,0,0});
+	};
+	push(u,pe);
+	while(!st.empty()){
+		auto &[x,id,i,son]=st.back();
+		if(i<(int)e[x].size()){
+			auto [v,j]=e[x][i++];
+			if(j==id) continue;
+			if(!dfn[v]) ++son,push(v,j);
+			else low[x]=min(low[x],dfn[v]);
+			continue;
+		}
+		int v=x;
+		if(st.size()==1){
+			if(!son) dcc[++tot].push_back(v);
+			cut[v]=son>1;
+		}
+		st.pop_back();
+		if(st.empty()) continue;
+		int f=st.back().u;
+		low[f]=min(low[f],low[v]);
+		if(low[v]<dfn[f]) continue;
+		if(st.back().pe) cut[f]=1;
+		++tot;int w;
+		do{
+			w=stk[top--];dcc[tot].push_back(w);
+		}while(w!=v);
+		dcc[tot].push_back(f);
+	}
+}
+void get_vdcc(int n){
+	vdcc_lim=max(vdcc_lim,n);
+	for(int i=1;i<=n;i++) if(!dfn[i]){
+		tarjan(i,0);top=0;
+	}
+}
+\end{ACMCode}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】Tarjan：圆方树构建接口}
+\TemplateInfo{圆方树（Block-Cut Tree）}{$O(n+m)$}{整理补充；全局数组短接口；依赖见公式/原理与怎么用；同名核心段按模型选择，不能全部直接拼接。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}依赖点双模板；每个原点是圆点，每个点双新建一个方点。\par
+\textbf{怎么用：}\texttt{auto tr=build\_tree(n)}；若原图连通则得到树，否则得到森林。\par
+\textbf{例：}复制点双主版。链 1–2–3 的圆方树有 3 个圆点、2 个方点。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+//依赖点双模板；原点1..n，方点n+1..n+tot
+vector<vector<int>> build_tree(int n){
+	vector<vector<int>> tr(n+tot+1);
+	for(int i=1;i<=tot;i++){
+		int x=n+i;
+		for(auto u:dcc[i]){
+			tr[x].push_back(u);
+			tr[u].push_back(x);
+		}
+	}
+	return tr;
+}
+\end{ACMCode}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】Tarjan：离线 LCA}
+\TemplateInfo{离线 Tarjan LCA（森林）}{$O((n+q)\alpha(n))$}{整理补充；全局数组短接口；依赖见公式/原理与怎么用；同名核心段按模型选择，不能全部直接拼接。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}1 下标森林和全部查询；\texttt{roots} 可指定各树的根，未指定的树按顶点编号选根。\par
+\textbf{怎么用：}链 $1-2-3$ 以 1 为根时，查询 $(2,3)$ 得 2；跨树得 0。以 3 为根时传 \texttt{\{3\}}。\par
+\textbf{例：}链 1–2–3 以 1 为根，查询 (2,3) 得 2；跨树得 0。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+vector<int> tarjan_lca(const vector<vector<int>>&e,
+					   const vector<pair<int,int>>&qs,
+					   const vector<int>& roots={1}){
+	int n=(int)e.size()-1;
+	vector<vector<pair<int,int>>> q(n+1);
+	vector<int> fa(n+1),sz(n+1,1),anc(n+1),rt(n+1);
+	vector<int> ans(qs.size());
+	vector<char> done(n+1);
+	for(int i=0;i<(int)qs.size();i++){
+		auto [u,v]=qs[i];
+		q[u].push_back({v,i});q[v].push_back({u,i});
+	}
+	auto find=[&](int x){
+		while(fa[x]!=x) x=fa[x]=fa[fa[x]];
+		return x;
+	};
+	auto dfs=[&](int s){
+		vector<pair<int,int>> st;
+		auto push=[&](int u){
+			rt[u]=s;
+			fa[u]=anc[u]=u;st.push_back({u,0});
+		};
+		push(s);
+		while(!st.empty()){
+			auto &[x,i]=st.back();
+			if(i<(int)e[x].size()){
+				int v=e[x][i++];
+				if(!rt[v]) push(v);
+				continue;
+			}
+			int u=x;
+			done[u]=1;
+			for(auto [v,id]:q[u]) if(
+				done[v]&&rt[v]==s)
+				ans[id]=anc[find(v)];
+			st.pop_back();
+			if(st.empty()) continue;
+			int p=st.back().first,a=find(p),b=find(u);
+			if(sz[a]<sz[b]) swap(a,b);
+			fa[b]=a;sz[a]+=sz[b];anc[a]=p;
+		}
+	};
+	for(int s:roots) if(1<=s&&s<=n&&!rt[s]) dfs(s);
+	for(int i=1;i<=n;i++) if(!rt[i]) dfs(i);
+	return ans;
+}
+\end{ACMCode}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】Dinic 最大流}
+\TemplateInfo{求有向网络的最大流；无向容量边需要按题意加入两条有容量的边。}{一般图上 $O(n^2m)$}{整理补充；1 下标；先定义 N>n 和 INF>0，并按容量与总流量选整数类型。addedge 用 i\textasciicircum{}1 配对反向边；源汇须不同。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}本块实现：求有向网络的最大流；无向容量边需要按题意加入两条有容量的边。\par
+\textbf{怎么用：}先按代码声明或实例化\texttt{Dinic}、\texttt{E}；主要入口为\texttt{init(...)}、\texttt{addedge(...)}、\texttt{bfs(...)}、\texttt{dfs(...)}、\texttt{maxflow(...)}。调用前设置数组上界、模数、根节点等全局参数；多测时按代码语义清空对象和全局状态。\par
+\textbf{例：}addedge(1,2,3) 后 maxflow(1,2)=3。每组先 init(n)，深链检查栈。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+struct Dinic{
+	struct E{int v,cap;};
+	vector<E> e;vector<int> g[N];
+	int dep[N],cur[N],s,t;
+	void init(int n){
+		e.clear();for(int i=1;i<=n;i++) g[i].clear();
+	}
+	void addedge(int u,int v,int c){
+		g[u].push_back(e.size());e.push_back({v,c});
+		g[v].push_back(e.size());e.push_back({u,0});
+	}
+	bool bfs(){
+		memset(dep,-1,sizeof(dep));queue<int> q;
+		dep[s]=0;q.push(s);
+		while(!q.empty()){
+			int u=q.front();q.pop();
+			for(int id:g[u]) if(
+				e[id].cap&&dep[e[id].v]==-1)
+				dep[e[id].v]=dep[u]+1,q.push(e[id].v);
+		}
+		return dep[t]!=-1;
+	}
+	int dfs(int u,int f){
+		if(u==t) return f;
+		int used=0;
+		for(int &i=cur[u];i<(int)g[u].size();i++){
+			int id=g[u][i],v=e[id].v;
+			if(!e[id].cap||dep[v]!=dep[u]+1) continue;
+			int w=dfs(v,min(f-used,e[id].cap));
+			e[id].cap-=w,e[id^1].cap+=w,used+=w;
+			if(used==f) break;
+		}
+		return used;
+	}
+	int maxflow(int S,int T){
+		s=S,t=T;int ans=0,f;
+		while(bfs()){
+			memset(cur,0,sizeof(cur));
+			while((f=dfs(s,INF))) ans+=f;
+		}
+		return ans;
+	}
+}dinic;
+\end{ACMCode}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】最小费用最大流}
+\TemplateInfo{在最大化流量的前提下最小化总费用。}{通常为增广次数乘以 $O(nm)$}{整理补充；1 下标；先定义 N>n 和 INF，源汇须不同，容量、距离和总费用须在整数范围内。要求没有可达负费用环。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}本块实现：在最大化流量的前提下最小化总费用。\par
+\textbf{怎么用：}先按代码声明或实例化\texttt{MCMF}、\texttt{E}；主要入口为\texttt{init(...)}、\texttt{addedge(...)}、\texttt{spfa(...)}、\texttt{solve(...)}。调用前设置数组上界、模数、根节点等全局参数；多测时按代码语义清空对象和全局状态。\par
+\textbf{例：}addedge(1,2,3,4) 后 solve(1,2,2) 得 (3,12)。每组先 init(n)。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+struct MCMF{
+	struct E{int v,cap,cost;};
+	vector<E> e;vector<int> g[N];
+	int dis[N],pre[N],inq[N];
+	void init(int n){
+		e.clear();for(int i=1;i<=n;i++) g[i].clear();
+	}
+	void addedge(int u,int v,int cap,int cost){
+		g[u].push_back(e.size());
+		e.push_back({v,cap,cost});
+		g[v].push_back(e.size());
+		e.push_back({u,0,-cost});
+	}
+	bool spfa(int s,int t,int n){
+		fill(dis+1,dis+n+1,INF);
+		memset(inq,0,sizeof(inq));
+		queue<int> q;q.push(s);dis[s]=0;inq[s]=1;
+		while(!q.empty()){
+			int u=q.front();q.pop();inq[u]=0;
+			for(int id:g[u]){
+				auto ed=e[id];
+				if(ed.cap&&dis[ed.v]>dis[u]+ed.cost){
+					dis[ed.v]=dis[u]+ed.cost;
+					pre[ed.v]=id;
+					if(!inq[ed.v]) inq[ed.v]=1,
+						q.push(ed.v);
+				}
+			}
+		}
+		return dis[t]!=INF;
+	}
+	pair<int,int> solve(int s,int t,int n){
+		int flow=0,cost=0;
+		while(spfa(s,t,n)){
+			int f=INF;
+			for(int v=t;v!=s;v=e[pre[v]^1].v) f=
+				min(f,e[pre[v]].cap);
+			for(int v=t;v!=s;v=e[pre[v]^1].v){
+				int id=pre[v];
+				e[id].cap-=f,e[id^1].cap+=f;
+			}
+			flow+=f,cost+=f*dis[t];
+		}
+		return {flow,cost};
+	}
+}mcmf;
+\end{ACMCode}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】倍增 LCA}
+\TemplateInfo{用于倍增 LCA的竞赛实现。}{预处理 $O(n\log n)$，查询 $O(\log n)$}{cpp.json 原始片段；保留自现有 cpp.json；复制前检查依赖、数组大小、下标约定和需要清空的全局状态。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}本块实现：用于倍增 LCA的竞赛实现。\par
+\textbf{怎么用：}这是可独立运行或题型化的程序骨架：先按题意修改输入、常量和 \texttt{solve/main} 中的占位逻辑，再用样例和极小边界测试。可复用入口还有\texttt{dfs(...)}、\texttt{query(...)}。\par
+\textbf{例：}以 1 为根，边为 1–2、1–3，query(2,3)=1。N>n；长链检查 DFS 栈。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+#include<bits/stdc++.h>
+using namespace std;
+#define int long long
+#define endl '\n'
+const int N=5e5+5;
+int n,m,root,dep[N],st[N][20];
+vector<int> e[N];
+void dfs(int u,int fa){
+	dep[u]=dep[fa]+1;
+	st[u][0]=fa;
+	for(int i=1;i<=19;i++)
+		st[u][i]=st[st[u][i-1]][i-1];
+	for(int v:e[u])
+		if(v!=fa) dfs(v,u);
+}
+int query(int a,int b){
+	if(dep[a]<dep[b]) swap(a,b);
+	for(int i=19;i>=0;i--)
+		if(dep[st[a][i]]>=dep[b]) a=st[a][i];
+	if(a==b) return a;
+	for(int i=19;i>=0;i--)
+		if(st[a][i]!=st[b][i]) a=st[a][i],b=st[b][i];
+	return st[a][0];
+}
+signed main(){
+	ios::sync_with_stdio(false);
+	cin.tie(nullptr);
+	cin>>n>>m>>root;
+	int u,v;
+	for(int i=1;i<n;i++){
+		cin>>u>>v;
+		e[u].push_back(v);
+		e[v].push_back(u);
+	}
+	dfs(root,0);
+	for(int i=1;i<=m;i++){
+		cin>>u>>v;
+		cout<<query(u,v)<<endl;
+	}
+}
+\end{ACMCode}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】树的直径}
+\TemplateInfo{用于树的直径的竞赛实现。}{$O(n)$}{整理补充；1 下标连通无向树；支持负权，路径和须可用 long long 表示。除单点树外，路径至少一条边。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}用于树的直径的竞赛实现。\par
+\textbf{怎么用：}逆序处理子树，枚举路径经过的最高点，两条向下分支合并。单点返回长度 0、路径 \texttt{\{1\}}；唯一边权为 $-5$ 时返回 $-5$。\par
+\textbf{例：}两点唯一边权 -5 时，长度为 -5，路径含两个点。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+#include<bits/stdc++.h>
+using namespace std;
+using ll=long long;
+using Tree=vector<vector<pair<int,ll>>>;
+pair<ll,vector<int>> diameter(const Tree& g){
+	int n=(int)g.size()-1;
+	if(n==1) return {0,{1}};
+	vector<int> fa(n+1),order{1},end(n+1);
+	for(size_t i=0;i<order.size();i++){
+		int u=order[i];
+		for(auto [v,w]:g[u]) if(v!=fa[u]){
+			fa[v]=u;
+			order.push_back(v);
+		}
+	}
+	vector<ll> down(n+1);
+	ll best=numeric_limits<ll>::min();
+	int a=0,b=0,mid=0;
+	for(auto it=order.rbegin();it!=order.rend();++it){
+		int u=*it;
+		end[u]=u;
+		for(auto [v,w]:g[u]) if(fa[v]==u){
+			ll val=w+down[v];
+			if(!mid||val+down[u]>best){
+				best=val+down[u];
+				a=end[v];b=end[u];mid=u;
+			}
+			if(val>down[u]) down[u]=val,end[u]=end[v];
+		}
+	}
+	vector<int> path,tail;
+	for(;a!=mid;a=fa[a]) path.push_back(a);
+	path.push_back(mid);
+	for(;b!=mid;b=fa[b]) tail.push_back(b);
+	path.insert(path.end(),tail.rbegin(),tail.rend());
+	return {best,path};
+}
+signed main(){
+	ios::sync_with_stdio(false);cin.tie(nullptr);
+	int n;cin>>n;
+	Tree g(n+1);
+	for(int i=1,u,v;i<n;i++){
+		ll w;cin>>u>>v>>w;
+		g[u].push_back({v,w});
+		g[v].push_back({u,w});
+	}
+	auto [len,path]=diameter(g);
+	cout<<len<<'\n';
+	for(int u:path) cout<<u<<' ';
+}
+\end{ACMCode}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】树链剖分}
+\TemplateInfo{把树上路径拆成若干条重链区间，配合线段树维护。}{预处理 $O(n)$，路径操作通常 $O(\log^2 n)$}{cpp.json 原始片段；保留自现有 cpp.json；复制前检查依赖、数组大小、下标约定和需要清空的全局状态。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}本块实现：把树上路径拆成若干条重链区间，配合线段树维护。\par
+\textbf{怎么用：}这是可独立运行或题型化的程序骨架：先按题意修改输入、常量和 \texttt{solve/main} 中的占位逻辑，再用样例和极小边界测试。可复用入口还有\texttt{pushup(...)}、\texttt{pushdown(...)}、\texttt{build(...)}、\texttt{dfs1(...)}、\texttt{dfs2(...)}。\par
+\textbf{例：}点权 [1,2] 且有边 1–2，初始路径和为 3。按题设模数，长链检查递归栈。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+#include<bits/stdc++.h>
+using namespace std;
+#define int long long
+#define endl '\n'
+const int N=2e5+5;
+#define ls x<<1
+#define rs x<<1|1
+/*fa[u]:存u的父结点
+dep[u]:存u的深度
+son[u]：存u的重儿子
+siz[u]：存以u为根的子树结点数
+top[u]：存u所在重链的顶点
+id[u]：存u剖分后的新编号
+nw[cnt]:存新编号在树中所对应节点的权值*/
+int w[N];
+vector<int> e[N];
+int fa[N],dep[N],siz[N],son[N];
+int top[N],id[N],nw[N],cnt;
+//-----
+struct tree{
+	int l,r,add,sum;
+}tr[N<<2];
+int n,m,root,mod;
+void pushup(int x){tr[x].sum=tr[ls].sum+tr[rs].sum;}
+void pushdown(int x){
+	if(tr[x].add){
+		tr[ls].sum+=tr[x].add*(tr[ls].r-tr[ls].l+1);
+		tr[rs].sum+=tr[x].add*(tr[rs].r-tr[rs].l+1);
+		tr[ls].add+=tr[x].add;
+		tr[rs].add+=tr[x].add;
+		tr[x].add=0;
+	}
+}
+void build(int x,int l,int r){
+	if(l==r){tr[x]={l,r,0,nw[r]};return;}
+	tr[x].l=l,tr[x].r=r;
+	int mid=(l+r)>>1;
+	build(ls,l,mid),build(rs,mid+1,r);
+	pushup(x);
+}
+//-----
+void dfs1(int u,int fat){//处理fa,dep,siz,son
+	fa[u]=fat,dep[u]=dep[fat]+1,siz[u]=1;
+	for(int v:e[u]){
+		if(v==fat) continue;
+		dfs1(v,u);
+		siz[u]+=siz[v];
+		if(siz[son[u]]<siz[v]) son[u]=v;
+	}
+}
+void dfs2(int u,int tp){//处理top,id,nw
+	top[u]=tp,id[u]=++cnt,nw[cnt]=w[u];
+	if(son[u]) dfs2(son[u],tp);
+	for(int v:e[u]){
+		if(v==fa[u]||v==son[u]) continue;
+		dfs2(v,v);
+	}
+}
+//-----
+int query(int x,int l,int r){ //logn
+	if(l>tr[x].r||r<tr[x].l) return 0;
+	if(l<=tr[x].l&&tr[x].r<=r) return tr[x].sum;
+	pushdown(x);
+	return query(ls,l,r)+query(rs,l,r);
+}
+//查询子树
+int query_tree(int u){ //logn
+	return query(1,id[u],id[u]+siz[u]-1);
+}
+//查询树链:求树从x到y节点路径上所有节点的值之和
+int query_path(int u,int v){ //(logn)^2 
+	int res=0;
+	while(top[u]!=top[v]){
+		if(dep[top[u]]<dep[top[v]]) swap(u,v);
+		res+=query(1,id[top[u]],id[u]);
+		u=fa[top[u]];
+	}
+	if(dep[u]<dep[v]) swap(u,v);
+	res+=query(1,id[v],id[u]);
+	return res;
+}
+//-----
+void update(int x,int l,int r,int k){ //logn
+	if(l>tr[x].r||r<tr[x].l) return;
+	if(l<=tr[x].l&&tr[x].r<=r){
+		tr[x].add+=k;
+		tr[x].sum+=k*(tr[x].r-tr[x].l+1);
+		return;
+	}
+	pushdown(x);
+	int mid=(tr[x].l+tr[x].r)>>1;
+	if(l<=mid) update(ls,l,r,k);
+	if(r>mid) update(rs,l,r,k);
+	pushup(x);
+}
+//修改子树
+void update_tree(int u,int k){ //logn
+	update(1,id[u],id[u]+siz[u]-1,k);
+}
+//修改树链:将树从x到y节点路径上所有节点权值加k
+void update_path(int u,int v,int k){ //(logn)^2
+	while(top[u]!=top[v]){
+		if(dep[top[u]]<dep[top[v]]) swap(u,v);
+		update(1,id[top[u]],id[u],k);
+		u=fa[top[u]];
+	}
+	if(dep[u]<dep[v]) swap(u,v);
+	update(1,id[v],id[u],k);
+}
+//-----
+signed main(){
+	ios::sync_with_stdio(0),cin.tie(0),cout.tie(0);
+	cin>>n>>m>>root>>mod;
+	for(int i=1;i<=n;i++) cin>>w[i];
+	for(int i=1,x,y;i<n;i++){	
+		cin>>x>>y;
+		e[x].push_back(y);
+		e[y].push_back(x);
+	}
+	dfs1(root,0); dfs2(root,root);
+	build(1,1,n);
+	int op,x,y,z;
+	while(m--){
+		cin>>op;
+		if(op==1) cin>>x>>y>>z,update_path(x,y,z);
+		else if(op==2) cin>>x>>y,
+			cout<<query_path(x,y)%mod<<endl;
+		else if(op==3) cin>>x>>y,update_tree(x,y);
+		else if(op==4) cin>>x,
+			cout<<query_tree(x)%mod<<endl;
+	}
+	return 0;
+}
+\end{ACMCode}
+
+\clearpage
+\section{字符串}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】kmp}
+\TemplateInfo{用于kmp的竞赛实现。}{$O(n+m)$}{cpp.json 原始片段；保留自现有 cpp.json；复制前检查依赖、数组大小、下标约定和需要清空的全局状态。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}本块实现：用于kmp的竞赛实现。\par
+\textbf{怎么用：}主要可调用入口为\texttt{kmp(...)}。复制时同时保留这些函数依赖的类型、常量和全局数组；先完成初始化函数，再执行查询或更新函数。\par
+\textbf{例：}文本 aaaa，模式 aa，输出的匹配位置为 1、2、3。N 大于模式长度。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+int nxt[N];//模式串P[1,i]中最长相等前后缀的长度
+int ls,lp;//ls:S的长度,lp:P的长度
+string S,P;
+void kmp(){
+	cin>>S>>P;
+	ls=S.size(),lp=P.size();
+	S=" "+S,P=" "+P;
+	nxt[1]=0;
+	for(int i=2,j=0;i<=lp;i++){
+		while(j&&P[i]!=P[j+1]) j=nxt[j];
+		if(P[i]==P[j+1]) j++;
+		nxt[i]=j;
+	}
+	for(int i=1,j=0;i<=ls;i++){
+		while(j&&S[i]!=P[j+1]) j=nxt[j];
+		if(S[i]==P[j+1]) j++;
+		if(j==lp) cout<<i-lp+1<<endl;
+		//按从小到大的顺序输出P在S中出现的位置
+	}
+	for(int i=1;i<=lp;i++) cout<<nxt[i]<<" ";
+}
+\end{ACMCode}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】Z 函数}
+\TemplateInfo{计算每个位置与整个字符串的最长公共前缀长度。}{$O(n)$}{整理补充；字符串采用 0 下标，z[0]=n；常用于模式串与文本拼接匹配。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}本块实现：计算每个位置与整个字符串的最长公共前缀长度。\par
+\textbf{怎么用：}主要可调用入口为\texttt{getz(...)}。复制时同时保留这些函数依赖的类型、常量和全局数组；先完成初始化函数，再执行查询或更新函数。\par
+\textbf{例：}getz("aaaa") 得 [4,3,2,1]；z[0] 是串长。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+vector<int> getz(const string &s){
+	int n=s.size();vector<int> z(n);z[0]=n;
+	for(int i=1,l=0,r=0;i<n;i++){
+		if(i<=r) z[i]=min(r-i+1,z[i-l]);
+		while(i+z[i]<n&&s[z[i]]==s[i+z[i]]) z[i]++;
+		if(i+z[i]-1>r) l=i,r=i+z[i]-1;
+	}
+	return z;
+}
+\end{ACMCode}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】manacher}
+\TemplateInfo{用于manacher的竞赛实现。}{$O(n)$}{整理补充；两侧哨兵和分隔符用负整数编码，支持任意字节。每次 getstr 后调用 manacher，重置旧状态。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}用于manacher的竞赛实现。\par
+\textbf{怎么用：}\texttt{int n=getstr(s0); manacher(n);}。\texttt{d[i]-1} 是以该位置为中心的原串回文长度；先算 aaa 再算 ba，最长长度依次为 3 和 1。\par
+\textbf{例：}连续处理 aaa、ba，最长回文长度分别是 3、1。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+vector<int> s,d;
+int getstr(const string& str){
+	s={-2,-1};
+	for(unsigned char c:str){
+		s.push_back(c);
+		s.push_back(-1);
+	}
+	s.push_back(-3);
+	return (int)s.size()-2;
+}
+void manacher(int n){
+	d.assign(s.size(),1);
+	for(int i=1,l=1,r=0;i<=n;i++){
+		if(i<=r) d[i]=min(d[l+(r-i)],r-i+1);
+		while(s[i-d[i]]==s[i+d[i]]) ++d[i];
+		if(i+d[i]-1>r) l=i-d[i]+1,r=i+d[i]-1;
+	}
+}
+\end{ACMCode}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】64 位字符串哈希}
+\TemplateInfo{使用 unsigned long long 的自然溢出快速比较子串。}{预处理 $O(n)$，子串查询 $O(1)$}{cpp.json 原始片段；保留自现有 cpp.json；复制前检查依赖、数组大小、下标约定和需要清空的全局状态。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}本块实现：使用 unsigned long long 的自然溢出快速比较子串。\par
+\textbf{怎么用：}主要可调用入口为\texttt{init\_hash(...)}、\texttt{hsh(...)}。复制时同时保留这些函数依赖的类型、常量和全局数组；先完成初始化函数，再执行查询或更新函数。\par
+\textbf{例：}定义 ull、N、base 和 0 下标 s、n；输入 abab，hsh(1,2)=hsh(3,4)。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+//进制哈希:将字符串看作一个base进制的大整数
+//h[i]=(S[1]*base^{i-1}+S[2]*base^{i-2}+...+S[i]*base^0) mod(2^64)
+//p[i]预处理base的幂次,方便O(1)提取子串哈希
+ull p[N],h[N];
+void init_hash(){
+	p[0]=1;
+	for(int i=1;i<=n;i++){
+		h[i]=h[i-1]*base+s[i-1];
+		p[i]=p[i-1]*base;
+	}
+}
+ull hsh(int l,int r){return h[r]-h[l-1]*p[r-l+1];}
+\end{ACMCode}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】Trie 字典树}
+\TemplateInfo{用于Trie 字典树的竞赛实现。}{单次操作 $O(|S|)$}{整理补充；插入字符为 a..z；节点数至多 1 加上所有插入串长度之和。重复查询会记录在 Trie 实例内。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}用于Trie 字典树的竞赛实现。\par
+\textbf{怎么用：}插入 abc 后，依次查询 ab、abc、abc 得 0、1、2。每组新建实例。\par
+\textbf{例：}插入 abc 后，依次查询 ab、abc、abc，输出 WRONG、OK、REPEAT。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+#include<bits/stdc++.h>
+using namespace std;
+struct Trie {
+	using Id=uint32_t;
+	struct Node {
+		array<Id,26> next{};
+		bool word=false,seen=false;
+	};
+	vector<Node> t{{}};
+	void insert(const string& s){
+		Id u=0;
+		for(char c:s){
+			int k=c-'a';
+			assert(0<=k&&k<26);
+			if(!t[u].next[k]){
+				assert(t.size()<=numeric_limits<Id
+					>::max());
+				t[u].next[k]=t.size();
+				t.emplace_back();
+			}
+			u=t[u].next[k];
+		}
+		t[u].word=true;
+	}
+	int query(const string& s){
+		Id u=0;
+		for(char c:s){
+			int k=c-'a';
+			if(k<0||k>=26||!t[u].next[k]) return 0;
+			u=t[u].next[k];
+		}
+		if(!t[u].word) return 0;
+		if(t[u].seen) return 2;
+		t[u].seen=true;
+		return 1;
+	}
+};
+signed main(){
+	ios::sync_with_stdio(false);cin.tie(nullptr);
+	Trie t;
+	int n,m;string s;
+	cin>>n;
+	while(n--){cin>>s;t.insert(s);}
+	cin>>m;
+	const char* label[]={"WRONG","OK","REPEAT"};
+	while(m--){cin>>s;cout<<label[t.query(s)]<<'\n';}
+}
+\end{ACMCode}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】后缀自动机}
+\TemplateInfo{维护字符串所有子串，常用于不同子串计数和出现次数统计。}{建机 $O(n|\Sigma|)$，状态数不超过 $2n$}{整理补充；字符集为小写字母；不同子串数为 sum(len[u]-len[fa[u]])。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}本块实现：维护字符串所有子串，常用于不同子串计数和出现次数统计。\par
+\textbf{怎么用：}先按代码声明或实例化\texttt{SAM}；主要入口为\texttt{extend(...)}、\texttt{build(...)}。调用前设置数组上界、模数、根节点等全局参数；多测时按代码语义清空对象和全局状态。\par
+\textbf{例：}N 至少为串长加 1；小写串 aba 的不同非空子串共 5 个。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+struct SAM{
+	int ch[N<<1][26],fa[N<<1],len[N<<1],siz[N<<1],
+		last=1,tot=1;
+	void extend(int c){
+		int p=last,np=last=++tot;
+		len[np]=len[p]+1;siz[np]=1;
+		for(;p&&!ch[p][c];p=fa[p]) ch[p][c]=np;
+		if(!p) fa[np]=1;
+		else{
+			int q=ch[p][c];
+			if(len[q]==len[p]+1) fa[np]=q;
+			else{
+				int nq=++tot;
+				memcpy(ch[nq],ch[q],sizeof(ch[q]));
+				len[nq]=len[p]+1;fa[nq]=fa[q];
+				for(;p&&ch[p][c]==q;p=fa[p])
+					ch[p][c]=nq;
+				fa[q]=fa[np]=nq;
+			}
+		}
+	}
+	void build(const string &s){
+		for(char c:s) extend(c-'a');
+	}
+}sam;
+\end{ACMCode}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】后缀数组SA}
+\TemplateInfo{用于后缀数组SA的竞赛实现。}{以模板实现为准}{cpp.json 原始片段；保留自现有 cpp.json；复制前检查依赖、数组大小、下标约定和需要清空的全局状态。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}本块实现：用于后缀数组SA的竞赛实现。\par
+\textbf{怎么用：}主要可调用入口为\texttt{build\_sa(...)}、\texttt{build\_height(...)}。复制时同时保留这些函数依赖的类型、常量和全局数组；先完成初始化函数，再执行查询或更新函数。\par
+\textbf{例：}1 下标存入 aba，sa[1..3]=[3,1,2]；n 必须为正且小于 N。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+// ==================== 后缀数组 SA 模板 ====================
+// 使用条件：
+// 1. 外部已经定义 const int N=字符串最大长度+5;
+// 2. 字符串使用 char s[N]，并从 s[1] 开始存储;
+// 3. 默认支持普通 ASCII 字符，不需要根据大小写字母修改模板;
+// 4. 构造复杂度 O(nlogn)，build_height 复杂度 O(n)。
+const int N=1e6+5;
+int sa[N],rk[N],oldrk[N],id[N],cnt[N],height[N];
+void build_sa(char s[],int n){//n是字符串的实际长度
+	int m=256;//每轮排名的最大范围，数字只用开10
+	for(int i=0;i<=max(m,n);i++) cnt[i]=0;
+	for(int i=1;i<=n;i++)
+		cnt[rk[i]=(unsigned char)s[i]]++;
+	for(int i=1;i<=m;i++) cnt[i]+=cnt[i-1];
+	for(int i=n;i>=1;i--) sa[cnt[rk[i]]--]=i;
+	for(int w=1;;w<<=1){
+		int p=0;
+		for(int i=n-w+1;i<=n;i++) id[++p]=i;
+		for(int i=1;i<=n;i++){
+			if(sa[i]>w) id[++p]=sa[i]-w;
+		}
+		for(int i=0;i<=m;i++) cnt[i]=0;
+		for(int i=1;i<=n;i++) cnt[rk[id[i]]]++;
+		for(int i=1;i<=m;i++) cnt[i]+=cnt[i-1];
+		for(int i=n;i>=1;i--)
+			sa[cnt[rk[id[i]]]--]=id[i];
+		for(int i=1;i<=n;i++) oldrk[i]=rk[i];
+		p=1;
+		rk[sa[1]]=1;
+		for(int i=2;i<=n;i++){
+			int x=sa[i-1],y=sa[i];
+			int x2=(x+w<=n?oldrk[x+w]:0);
+			int y2=(y+w<=n?oldrk[y+w]:0);
+			if(oldrk[x]==oldrk[y]&&x2==y2) rk[y]=p;
+			else rk[y]=++p;
+		}
+		if(p==n) break;
+		m=p;
+	}
+}
+void build_height(char s[],int n){
+	int len=0;
+	for(int i=1;i<=n;i++){
+		if(rk[i]==1){
+			height[1]=0;
+			continue;
+		}
+		if(len) len--;
+		int j=sa[rk[i]-1];
+		while(i+len<=n&&j+len<=n
+			&&s[i+len]==s[j+len]) len++;
+		height[rk[i]]=len;
+	}
+}
+// ==================== 固定调用方法 ====================
+// char s[N];
+// cin>>(s+1);
+// int n=strlen(s+1);
+// build_sa(s,n);
+// 只有需要最长公共前缀时，再写：build_height(s,n);
+//
+// ==================== 数组含义 ====================
+// sa[i]：字典序第 i 小的后缀，从 sa[i] 位置开始。
+// rk[i]：从位置 i 开始的后缀，字典序排名为 rk[i]。
+// height[i]：后缀 sa[i-1] 与 sa[i] 的最长公共前缀长度。
+// height[1]=0，因为排名第一的后缀前面没有后缀。
+//
+// ==================== 题目要求变化时怎么用 ====================
+//
+// 【1】题目要求：输出所有后缀的字典序排名，例如洛谷 P3809
+// 需要调用：build_sa(s,n);
+// 答案看：sa[]
+// 写法：
+// for(int i=1;i<=n;i++) cout<<sa[i]<<\ \\\\n\[i==n];
+//
+// 【2】题目要求：比较两个完整后缀 s[x...n] 和 s[y...n]
+// 需要调用：build_sa(s,n);
+// 答案看：rk[]
+// rk[x]<rk[y]：从 x 开始的后缀更小。
+// rk[x]>rk[y]：从 y 开始的后缀更小。
+//
+// 【3】题目要求：求字典序第 k 小的后缀
+// 需要调用：build_sa(s,n);
+// 答案起点：sa[k]
+// 输出整个后缀：cout<<(s+sa[k])<<endl;
+//
+// 【4】题目要求：求从位置 x 开始的后缀排名
+// 需要调用：build_sa(s,n);
+// 答案：rk[x]
+//
+// 【5】题目要求：求字典序相邻两个后缀的最长公共前缀
+// 需要调用：build_sa(s,n); build_height(s,n);
+// 答案看：height[]
+// height[i]=LCP(sa[i-1],sa[i]);
+//
+// 【6】题目要求：求最长重复子串长度
+// 需要调用：build_sa(s,n); build_height(s,n);
+// 答案：max(height[2...n])
+// 写法：
+// int ans=0;
+// for(int i=2;i<=n;i++) ans=max(ans,height[i]);
+//
+// 【7】题目要求：输出一个最长重复子串
+// 需要调用：build_sa(s,n); build_height(s,n);
+// 写法：
+// int ans=0,pos=0;
+// for(int i=2;i<=n;i++){
+//     if(height[i]>ans){
+//         ans=height[i];
+//         pos=sa[i];
+//     }
+// }
+// for(int i=pos;i<pos+ans;i++) cout<<s[i];
+//
+// 【8】题目要求：求本质不同子串数量
+// 需要调用：build_sa(s,n); build_height(s,n);
+// 答案：n*(n+1)/2-sum(height[2...n])
+// 写法：
+// int ans=n*(n+1)/2;
+// for(int i=2;i<=n;i++) ans-=height[i];
+//
+// 【9】题目要求：求任意两个后缀 x、y 的 LCP
+// 需要调用：build_sa(s,n); build_height(s,n);
+// 还需要：在 height[] 上建立 ST 表或线段树。
+// 若 rk[x]<rk[y]，则答案为 min(height[rk[x]+1...rk[y]])。
+// 封装形式通常为：
+// int lcp(int x,int y){
+//     if(x==y) return n-x+1;
+//     int l=rk[x],r=rk[y];
+//     if(l>r) swap(l,r);
+//     return st.query(l+1,r);
+// }
+//
+// 【10】题目要求：比较两个等长子串
+// 比较 s[l1...l1+len-1] 和 s[l2...l2+len-1]。
+// 需要：先实现上面的 lcp(l1,l2)。
+// int common=lcp(l1,l2);
+// common>=len：两个子串相同。
+// 否则比较 s[l1+common] 和 s[l2+common]。
+//
+// 【11】题目要求：比较两个不同长度子串 [l1,r1] 和 [l2,r2]
+// 需要：先实现任意后缀 lcp。
+// int len1=r1-l1+1,len2=r2-l2+1;
+// int common=lcp(l1,l2);
+// int len=min(len1,len2);
+// common>=len 时，较短子串更小；长度相同则两个子串相同。
+// common<len 时，比较 s[l1+common] 和 s[l2+common]。
+//
+// ==================== 输入形式变化时怎么改 ====================
+//
+// 【1】普通 char 字符串
+// 不修改模板，固定使用：
+// cin>>(s+1);
+// int n=strlen(s+1);
+//
+// 【2】题目给的是 string str
+// 不需要修改模板，复制到 char 数组：
+// string str;
+// cin>>str;
+// int n=str.size();
+// for(int i=1;i<=n;i++) s[i]=str[i-1];
+// build_sa(s,n);
+//
+// 【3】字符串包含空格
+// 使用 getline 读入 string，再复制到 s[1...n]。
+// getline(cin,str);
+// int n=str.size();
+// for(int i=1;i<=n;i++) s[i]=str[i-1];
+// build_sa(s,n);
+//
+// 【4】字符只有小写字母、大小写字母、数字或普通符号
+// 模板不需要修改，m=256 可以直接使用。
+//
+// 【5】题目给的是整数序列
+// 不能直接使用 char 版本。
+// 需要先将整数离散化成 1...m，再把 build_sa 的参数改成 int s[]。
+// build_height 的参数也改成 int s[]，函数内部其他内容不用改。
+//
+// ==================== 多组数据 ====================
+// 每组重新输入字符串并调用 build_sa(s,n) 即可。
+// 需要 height 时，每组重新调用 build_height(s,n)。
+// 当前模板会覆盖本组使用到的 sa、rk、height，不需要手动 memset 整个数组。
+//
+// ==================== 最少记忆版本 ====================
+// build_sa(s,n)：得到 sa[] 和 rk[]。
+// build_height(s,n)：得到 height[]，调用前必须先 build_sa。
+// sa[i]：第 i 小后缀的位置。
+// rk[i]：位置 i 后缀的排名。
+// height[i]：排名 i-1 与排名 i 后缀的 LCP。
+\end{ACMCode}
+
+\clearpage
+\section{数论与线性代数}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】扩欧：最短核心}
+\TemplateInfo{返回 gcd 及一组 Bézout 系数，直接处理正负系数。}{$O(\log\max(|a|,|b|))$}{整理补充；本段独立，默认已有 \#define int long long；直接交换引用回代，正负系数均可使用。参数不取 LLONG\_MIN。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}返回 $g=\gcd(a,b)\ge0$，满足 $ax+by=g$。递归关系是 $x=y_1,\ y=x_1-qy_1$，其中 $q=\operatorname{trunc}(a/b)$；C++ 的配套余数保证 $a=qb+r$，负数时回代仍成立。\par
+\textbf{怎么用：}调用 \texttt{int x,y,g=exgcd(a,b,x,y);}。通常要求 $(a,b)\ne(0,0)$；该退化输入返回 $g=0,x=1,y=0$。\par
+\textbf{例：}整数位宽须覆盖 Bézout 系数，扩欧(12,8) 得 gcd 4 和一组系数 1、-1。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+using lll=__int128;
+//默认#define int long long；返回g>=0，满足a*x+b*y=g
+int exgcd(int a,int b,int &x,int &y){
+	if(!b){x=a<0?-1:1;y=0;return abs(a);}
+	int g=exgcd(b,a%b,y,x);
+	y-=(lll)(a/b)*x;
+	return g;
+}
+\end{ACMCode}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】扩欧：逆元}
+\TemplateInfo{返回最小非负逆元，不存在时返回 -1。}{$O(\log m)$}{整理补充；依赖 exgcd、lll；模数不必为质数。本接口把 m<=1 视为无有效逆元。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}条件为 $m>1,\gcd(a,m)=1$。由 $ax+my=1$ 得 $a^{-1}\equiv x\pmod m$；否则返回 $-1$。\par
+\textbf{怎么用：}调用 \texttt{int v=invmod(a,m);} 并检查 \texttt{v!=-1}。若分母无逆元，应回到线性同余判断，而不是直接判原题无解。\par
+\textbf{例：}先复制扩欧核心；invmod(3,11)=4，invmod(2,4)=-1。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+//依赖：exgcd、lll；无逆元返回-1
+int invmod(int a,int m){
+	if(m<=1) return -1;
+	int x,y;
+	if(exgcd(a,m,x,y)!=1) return -1;
+	return ((lll)x%m+m)%m;
+}
+\end{ACMCode}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】防爆快速幂}
+\TemplateInfo{用于防爆快速幂的竞赛实现。}{$O(\log b)$}{cpp.json 原始片段；保留自现有 cpp.json；复制前检查依赖、数组大小、下标约定和需要清空的全局状态。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}用无符号 128 位判断乘积是否超出 64 位，超出时饱和到最大值。\par
+\textbf{怎么用：}\texttt{limit\_ksm(a,b)} 计算非负整数幂，\texttt{limit\_ksm(2,64)} 返回 \texttt{ULLONG\_MAX}。\par
+\textbf{例：}limit\_ksm(2,10)=1024，limit\_ksm(2,64) 饱和到 ULLONG\_MAX。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+unsigned long long limit_ksm(
+	unsigned long long a,unsigned long long b){
+	using W=__uint128_t;
+	unsigned long long res=1;
+	while(b){
+		if(b&1){
+			if((W)res*a>ULLONG_MAX) return ULLONG_MAX;
+			res=res*a;
+		}
+		b>>=1;
+		if(b){
+			if((W)a*a>ULLONG_MAX) a=ULLONG_MAX;
+			else a=a*a;
+		}
+	}return res;
+}
+\end{ACMCode}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】欧拉线性筛（普通）}
+\TemplateInfo{用于欧拉线性筛（普通）的竞赛实现。}{$O(n)$}{cpp.json 原始片段；保留自现有 cpp.json；复制前检查依赖、数组大小、下标约定和需要清空的全局状态。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}每个合数只由“当前数乘其最小质因子”生成一次，因此总复杂度为 $O(n)$。\par
+\textbf{怎么用：}先把上界常量调整到严格大于最大查询值，再调用 \texttt{get\_prime()}；质数依次保存在 \texttt{p[1..p[0]]}。全局数组初始为 0，重复调用前必须清空计数和标记。\par
+\textbf{例：}只筛 i<M，N 需容纳素数个数及计数位 p[0]。M=10 时得到 2、3、5、7。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+const int M=2e6;
+bool vis[M];
+int p[N];
+void get_prime(){
+	for(int i=2;i<M;i++){
+		if(!vis[i]) p[++p[0]]=i;
+		for(int j=1;j<=p[0]&&i*p[j]<M;j++){
+			vis[i*p[j]]=1;
+			if(i%p[j]==0) break;
+		}
+	}
+}
+\end{ACMCode}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】阶乘及其逆元、组合数}
+\TemplateInfo{用于阶乘及其逆元、组合数的竞赛实现。}{见代码中的具体操作与调用方式}{cpp.json 原始片段；保留自现有 cpp.json；复制前检查依赖、数组大小、下标约定和需要清空的全局状态。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}$\binom nm=n!/(m!(n-m)!)$，模除法用逆元替代。\par
+\textbf{怎么用：}保证模数为质数且预处理上界小于模数，调用 \texttt{init()} 后使用 \texttt{C(n,m)}。\par
+\textbf{例：}定义素数 mod、快速幂 ksm 和 N<mod；乘法中间值用 64 位，C(5,2)=10。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+int fac[N+1],ifac[N+1];
+void init(){
+	for(int i=fac[0]=1;i<=N;i++) fac[i]=
+		fac[i-1]*i%mod;
+	ifac[N]=ksm(fac[N],mod-2);
+	for(int i=N;i>=1;i--) ifac[i-1]=ifac[i]*i%mod;
+}
+int C(int n,int m){
+	return (n<m||m<0)?0ll
+		:(fac[n]*ifac[n-m]%mod*ifac[m]%mod);
+}
+\end{ACMCode}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】Cipolla 二次剩余}
+\TemplateInfo{在质数模数 p 下求 x 的平方等于 n 的剩余类。}{期望 $O(\log p)$}{整理补充；n 和质数 p 使用有符号 64 位；返回最小非负根，无解返回 -1。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}在扩域 $\mathbb F_p(\sqrt w)$ 中计算 $(a+\sqrt w)^{(p+1)/2}$ 得到平方根。\par
+\textbf{怎么用：}$p$ 为质数。调用 \texttt{cipolla(1,3)} 得 1；有解时两根为 $x$ 和 $-x\bmod p$。\par
+\textbf{例：}cipolla(1,3)=1，cipolla(2,3)=-1。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+long long cipolla(long long n,long long p){
+	using ll=long long;
+	using W=__int128_t;
+	assert(p>=2);
+	n%=p;
+	if(n<0) n+=p;
+	if(n==0||p==2) return n;
+	auto pw=[p](ll a,ll b){
+		ll r=1;
+		for(;b;b>>=1,a=(W)a*a%p)
+			if(b&1) r=(W)r*a%p;
+		return r;
+	};
+	if(pw(n,p/2)!=1) return -1;
+	static mt19937_64 rng(random_device{}());
+	uniform_int_distribution<ll> pick(0,p-1);
+	ll a,w;
+	do{
+		a=pick(rng);
+		w=((W)a*a-n)%p;
+		if(w<0) w+=p;
+		if(!w) return min(a,p-a);
+	}while(pw(w,p/2)!=p-1);
+	struct CP{ll x,y;};
+	auto mul=[&](CP A,CP B){
+		return CP{ll(((W)A.x*B.x+(W)A.y*B.y%p*w)%p),
+				  ll(((W)A.x*B.y+(W)A.y*B.x)%p)};
+	};
+	CP r{1,0},b{a,1};ll k=p/2+1;
+	while(k){if(k&1)r=mul(r,b);b=mul(b,b);k>>=1;}
+	return min(r.x,p-r.x);
+}
+\end{ACMCode}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】大整数质因数分解}
+\TemplateInfo{用于大整数质因数分解的竞赛实现。}{期望亚线性，依赖整数大小}{整理补充；输入 1..LLONG\_MAX；默认分解接口。失败更换随机参数，回归可固定 rho\_rng 的种子。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}用于大整数质因数分解的竞赛实现。\par
+\textbf{怎么用：}\texttt{get\_factor(12)} 得到 $(2,2),(3,1)$；另有不同质因子、全部约数及欧拉函数接口。\par
+\textbf{例：}get\_factor(12) 得 [(2,2),(3,1)]；get\_factor(1) 得空数组。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+using ll=long long;
+using ull=unsigned long long;
+using u128=__uint128_t;
+ll rho_mul(ll a,ll b,ll mod){return (u128)a*b%mod;}
+ll rho_pow(ll a,ll b,ll mod){
+	ll res=1;
+	for(;b;b>>=1,a=rho_mul(a,a,mod))
+		if(b&1) res=rho_mul(res,a,mod);
+	return res;
+}
+bool is_prime(ll n){
+	if(n<2) return false;
+	for(int p:{2,3,5,7,11,13,17,19,23,29,31,37})
+		if(n%p==0) return n==p;
+	ll d=n-1;
+	int s=0;
+	while(!(d&1)) d>>=1,++s;
+	for(ll a:{2,325,9375,28178,450775,9780504,
+		1795265022}){
+		if(a%n==0) continue;
+		ll x=rho_pow(a%n,d,n);
+		if(x==1||x==n-1) continue;
+		for(int r=1;r<s&&x!=n-1;r++) x=rho_mul(x,x,n);
+		if(x!=n-1) return false;
+	}
+	return true;
+}
+mt19937_64 rho_rng(chrono::steady_clock::now()
+	.time_since_epoch().count());
+ll pollard_rho(ll n){  // n 为合数
+	if(n%2==0) return 2;
+	if(n%3==0) return 3;
+	uniform_int_distribution<ll> pick(1,n-1);
+	for(;;){
+		ll y=pick(rho_rng),c=pick(rho_rng),
+			x=0,ys=0,d=1;
+		auto step=[&](ll v)->ll{return (
+			(u128)v*v+c)%n;};
+		auto diff=[](ll a,ll b){return a>b?a-b:b-a;};
+		for(int r=1;d==1&&r<=(1<<20);r*=2){
+			x=y;
+			for(int i=0;i<r;i++) y=step(y);
+			for(int k=0;k<r&&d==1;k+=128){
+				ys=y;
+				ll prod=1;
+				for(int i=k;i<min(k+128,r);i++){
+					y=step(y);
+					prod=rho_mul(prod,diff(x,y),n);
+				}
+				d=std::gcd(prod,n);
+			}
+		}
+		if(d==n) for(int i=0;i<128;i++){
+			ys=step(ys);
+			d=std::gcd(diff(x,ys),n);
+			if(d!=1) break;
+		}
+		if(1<d&&d<n) return d;
+	}
+}
+void factor(ll n,vector<ll>&f){
+	if(n==1) return;
+	if(is_prime(n)){f.push_back(n);return;}
+	ll d=pollard_rho(n);
+	factor(d,f);factor(n/d,f);
+}
+vector<pair<ll,int32_t>> get_factor(ll n){
+	assert(n>=1);
+	vector<ll> f;
+	factor(n,f);
+	sort(f.begin(),f.end());
+	vector<pair<ll,int32_t>> ans;
+	for(ll p:f){
+		if(ans.empty()||ans.back().first!=p)
+			ans.push_back({p,1});
+		else ++ans.back().second;
+	}
+	return ans;
+}
+vector<ll> get_prime(ll n){
+	vector<ll> ans;
+	for(auto [p,e]:get_factor(n)) ans.push_back(p);
+	return ans;
+}
+vector<ll> get_divisors(ll n){
+	vector<ll> ans{1};
+	for(auto [p,e]:get_factor(n)){
+		size_t k=ans.size();
+		ll pow=1;
+		for(int j=1;j<=e;j++){
+			pow*=p;
+			for(size_t i=0;i<k;i++) ans.push_back(
+				ans[i]*pow);
+		}
+	}
+	sort(ans.begin(),ans.end());
+	return ans;
+}
+ll phi(ll n){
+	ll ans=n;
+	for(auto [p,e]:get_factor(n)) ans=ans/p*(p-1);
+	return ans;
+}
+\end{ACMCode}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】类欧：非负闭区间 floor sum}
+\TemplateInfo{计算非负线性式的闭区间下取整和，是其余一维类欧接口的最小核心。}{$O(\log\max(a,c))$}{整理补充；本段独立；返回 \_\_int128。n 是最大下标而不是项数。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}适用条件为 $n\ge0,a\ge0,b\ge0,c>0$，计算 $F(n,a,b,c)=\sum_{i=0}^{n}\lfloor(ai+b)/c\rfloor$。归一化后用 $F=nm-F(m-1,c,c-b-1,a)$。\par
+\textbf{怎么用：}调用 \texttt{fsum0(n,a,b,c)}；共有 $n+1$ 项。若求 $0\le i<N$，应传入 $n=N-1$。\par
+\textbf{例：}fsum0(2,1,0,2)=1；参数和中间值须在有符号 128 位范围。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+using lll=__int128;
+
+//sum_{i=0}^n floor((a*i+b)/c)，闭区间，共n+1项
+//要求：n,a,b>=0，c>0
+lll fsum0(lll n,lll a,lll b,lll c){
+	if(n<0) return 0;
+	lll ans=(a/c)*n*(n+1)/2+(b/c)*(n+1);
+	a%=c,b%=c;
+	if(!a) return ans;
+	lll m=(a*n+b)/c;
+	if(!m) return ans;
+	return ans+n*m-fsum0(m-1,c,c-b-1,a);
+}
+\end{ACMCode}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】类欧：有符号闭区间 floor sum}
+\TemplateInfo{在统一闭区间约定下处理可能为负的斜率与截距。}{$O(\log\max(|a|,c))$}{整理补充；依赖前一段 fsum0；返回 \_\_int128，复制时不要把 C++ 的负数除法直接当作数学 floor。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}适用条件为 $n\ge0,c>0,a,b\in\mathbb Z$。令 $a=q_ac+r_a,b=q_bc+r_b$ 且 $0\le r_a,r_b<c$，则 $F=q_a n(n+1)/2+q_b(n+1)+F(n,r_a,r_b,c)$。\par
+\textbf{怎么用：}调用 \texttt{fsum(n,a,b,c)}，对应 $\sum_{i=0}^{n}\lfloor(ai+b)/c\rfloor$；若已知 $a,b\ge0$，直接用更短的 \texttt{fsum0}。\par
+\textbf{例：}先复制 fsum0；fsum(2,-1,0,2)=-2。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+//依赖：fsum0；闭区间0..n
+lll fsum(lll n,lll a,lll b,lll c){
+	if(n<0) return 0;
+	lll qa=a/c,ra=a%c;
+	lll qb=b/c,rb=b%c;
+	if(ra<0) ra+=c,qa--;
+	if(rb<0) rb+=c,qb--;
+	return qa*n*(n+1)/2+qb*(n+1)
+		+fsum0(n,ra,rb,c);
+}
+\end{ACMCode}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】线性基}
+\TemplateInfo{在线插入、判表示、最大异或与约化后第 k 小不同异或值。}{插入/查询 $O(63)$；约化 $O(63^2)$；空间 $O(63)$}{cpp.json 原始片段；本轮整理为共用短接口；输入非负，最高有效位 62；kth 之前须 build，新增元素后重新 build。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}最高位消元维护秩 r；n 个输入可产生 $2^r$ 个不同异或值，每个值对应 $2^{n-r}$ 个子集。\par
+\textbf{怎么用：}先 \texttt{init()}，逐个 \texttt{add(x)}；\texttt{has(x)} 判表示，\texttt{query(x)} 求以 x 为初值的最大异或（默认 x=0）。插入完成后 \texttt{build()}，再 \texttt{kth(k)} 求非空子集的第 k 小不同异或值，越界返回 -1；增加新数后必须重新 build。例插入 1、2、3，最大异或 3，非空可得的不同值为 0、1、2、3，故 kth(1)=0。输入必须非负且不超过 LLONG\_MAX。\par
+\textbf{例：}按 64 位整数使用；加入 1、2、3 并 build 后，kth(1)=0，kth(4)=3。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+using lll=__int128;
+int p[63],q[63],n,r,m;
+void init(){fill(p,p+63,0);n=r=m=0;}
+void add(int x){
+	n++;
+	for(int i=62;i>=0;i--) if(x>>i&1){
+		if(!p[i]){p[i]=x;r++;return;}
+		x^=p[i];
+	}
+}
+bool has(int x){
+	for(int i=62;i>=0;i--) if(x>>i&1) x^=p[i];
+	return !x;
+}
+int query(int x=0){
+	for(int i=62;i>=0;i--) x=max(x,x^p[i]);
+	return x;
+}
+void build(){
+	int b[63];copy(p,p+63,b);m=0;
+	for(int i=0;i<63;i++) if(b[i]){
+		for(int j=i-1;j>=0;j--) if(
+			b[i]>>j&1) b[i]^=b[j];
+		q[m++]=b[i];
+	}
+}
+int kth(lll k){ //非空子集的第k小不同异或值，1起算
+	if(k<=0) return -1;
+	if(n>r) k--;
+	if(k>=((lll)1<<r)) return -1;
+	int ans=0;
+	for(int i=0;i<m;i++) if(k>>i&1) ans^=q[i];
+	return ans;
+}
+\end{ACMCode}
+
+\clearpage
+\section{DP、多项式与几何}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】最长上升子序列}
+\TemplateInfo{用于最长上升子序列的竞赛实现。}{$O(n\log n)$}{整理补充；默认严格递增，第二参数传 true 求非降；空序列返回 0。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}用于最长上升子序列的竞赛实现。\par
+\textbf{怎么用：}\texttt{lis(\{0,-1,-1\})} 为 1；打开非降选项后为 2。\par
+\textbf{例：}[-2,-1,-1,0] 的严格递增长度为 3，非降长度为 4。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+#include<bits/stdc++.h>
+using namespace std;
+int lis(const vector<long long>&a,
+	bool nondecreasing=false){
+	vector<long long> tails;
+	for(long long x:a){
+		auto it=nondecreasing
+			?upper_bound(tails.begin(),tails.end(),x)
+			:lower_bound(tails.begin(),tails.end(),x);
+		if(it==tails.end()) tails.push_back(x);
+		else *it=x;
+	}
+	return tails.size();
+}
+signed main(){
+	ios::sync_with_stdio(false);cin.tie(nullptr);
+	int n;cin>>n;
+	vector<long long> a(n);
+	for(auto& x:a) cin>>x;
+	cout<<lis(a)<<'\n';
+}
+\end{ACMCode}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】01、完全与多重背包}
+\TemplateInfo{给出三种背包的更新方向以及二进制拆分多重背包。}{01/完全背包 $O(nV)$，二进制多重背包 $O(V\sum\log c_i)$}{整理补充；dp[j] 表示容量不超过 j 的最大价值；不可达状态问题需要改为 -INF 初始化。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}本块实现：给出三种背包的更新方向以及二进制拆分多重背包。\par
+\textbf{怎么用：}主要可调用入口为\texttt{zero\_one(...)}、\texttt{complete(...)}、\texttt{multiple(...)}。复制时同时保留这些函数依赖的类型、常量和全局数组；先完成初始化函数，再执行查询或更新函数。\par
+\textbf{例：}定义容量 V>cap，0 下标。cap=4、物品 (体积2,价值3) 时，01 得 3，完全得 6。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+int dp[V];
+void zero_one(int v,int w,int cap){
+	for(int j=cap;j>=v;j--) dp[j]=
+		max(dp[j],dp[j-v]+w);
+}
+void complete(int v,int w,int cap){
+	for(int j=v;j<=cap;j++) dp[j]=
+		max(dp[j],dp[j-v]+w);
+}
+void multiple(int v,int w,int c,int cap){
+	for(int k=1;c;k<<=1){
+		int take=min(k,c);c-=take;
+		zero_one(v*take,w*take,cap);
+	}
+}
+\end{ACMCode}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】单调队列滑动窗口最值}
+\TemplateInfo{求每个长度为 k 的滑动窗口最小值和最大值。}{$O(n)$}{整理补充；答案在 i>=k 时产生；队列中保存数组下标。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}本块实现：求每个长度为 k 的滑动窗口最小值和最大值。\par
+\textbf{怎么用：}主要可调用入口为\texttt{qmin(...)}、\texttt{qmax(...)}。复制时同时保留这些函数依赖的类型、常量和全局数组；先完成初始化函数，再执行查询或更新函数。\par
+\textbf{例：}a 从 1 下标存放 [3,1,2]，窗口宽 2 的最小值为 [1,1]。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+vector<int> qmin(int a[],int n,int k){
+	deque<int> q;vector<int> ans;
+	for(int i=1;i<=n;i++){
+		while(!q.empty()&&q.front()<=i-k)
+			q.pop_front();
+		while(!q.empty()&&a[q.back()]>=a[i])
+			q.pop_back();
+		q.push_back(i);
+		if(i>=k) ans.push_back(a[q.front()]);
+	}
+	return ans;
+}
+vector<int> qmax(int a[],int n,int k){
+	deque<int> q;vector<int> ans;
+	for(int i=1;i<=n;i++){
+		while(!q.empty()&&q.front()<=i-k)
+			q.pop_front();
+		while(!q.empty()&&a[q.back()]<=a[i])
+			q.pop_back();
+		q.push_back(i);
+		if(i>=k) ans.push_back(a[q.front()]);
+	}
+	return ans;
+}
+\end{ACMCode}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】NTT多项式乘法带截断}
+\TemplateInfo{用于NTT多项式乘法带截断的竞赛实现。}{见代码中的具体操作与调用方式}{cpp.json 原始片段；保留自现有 cpp.json；复制前检查依赖、数组大小、下标约定和需要清空的全局状态。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}计算 $A(x)B(x)\bmod x^n$ 时只需要保留前 $n$ 项。\par
+\textbf{怎么用：}调用 \texttt{mul(a,b,n)}；FPS 逆、对数、指数和开根依赖此三参数接口。\par
+\textbf{例：}系数 0 下标且已归一化；mul(\{1,2\},\{3,4\},2) 得 [3,10]。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+/*
+NTT 多项式乘法模板
+
+要求：
+1.mod 必须是形如 mod=c*2^k+1 的质数；
+2.G 必须是模 mod 的原根；
+3.NTT 长度不能超过 2^k，其中 k=v2(mod-1)；
+4.vector<int> a 中，a[i] 表示 x^i 的系数；
+5.输入系数应当已经规范到 [0,mod)。
+
+998244353=119*2^23+1，原根为3，最大NTT长度为2^23。
+
+调用方式：
+vector<int> c=mul(a,b);       //完整卷积
+vector<int> c=mul(a,b,lim);   //只保留前lim项，即模x^lim
+vector<int> c=mul(a,b,n+1);   //只保留次数不超过n的项
+
+例如：
+A(x)=1+2x+3x^2，B(x)=4+5x
+vector<int>a={1,2,3};
+vector<int>b={4,5};
+vector<int>c=mul(a,b);
+//c={4,13,22,15}
+
+vector<int>d=mul(a,b,3);
+//d={4,13,22}，表示乘积模x^3
+*/
+using ll=long long;
+const int mod=998244353;
+const int G=3;
+int ksm(int a,int b){
+	int res=1;
+	while(b){
+		if(b&1) res=(ll)res*a%mod;
+		a=(ll)a*a%mod;b>>=1;
+	}return res;
+}
+int norm(ll x){
+	x%=mod;
+	if(x<0) x+=mod;
+	return x;
+}
+vector<int> rev,rt{0,1};
+int invlen[31];
+//a.size()必须是2的幂，且不能超过模数支持的最大NTT长度
+void ntt(vector<int>&a){
+	size_t max_len=size_t(1)<<__builtin_ctz(mod-1);
+	if(a.empty()||a.size()>max_len
+		||(a.size()&(a.size()-1)))
+		throw length_error("unsupported NTT length");
+	int n=a.size(),lg=__builtin_ctz(n);
+	if((int)rev.size()!=n){
+		rev.assign(n,0);
+		for(int i=1;i<n;i++) rev[i]=(rev[i>>1]>>1)
+			|((i&1)<<(lg-1));
+	}
+	if((int)rt.size()<n){
+		int k=__builtin_ctz((int)rt.size());
+		rt.resize(n);
+		while((1<<k)<n){
+			int w=ksm(G,(mod-1)>>(k+1));
+			for(int i=1<<(k-1);i<(1<<k);i++){
+				rt[i<<1]=rt[i];
+				rt[i<<1|1]=(ll)rt[i]*w%mod;
+			}
+			k++;
+		}
+	}
+	for(int i=0;i<n;i++) if(i<rev[i]) swap(
+		a[i],a[rev[i]]);
+	for(int len=1;len<n;len<<=1){
+		for(int i=0;i<n;i+=len<<1){
+			for(int j=0;j<len;j++){
+				int x=a[i+j];
+				int y=(ll)a[i+j+len]*rt[len+j]%mod;
+				a[i+j]=x+y;
+				if(a[i+j]>=mod) a[i+j]-=mod;
+				a[i+j+len]=x-y;
+				if(a[i+j+len]<0) a[i+j+len]+=mod;
+			}
+		}
+	}
+}
+
+//逆NTT：反转非零下标后复用正NTT，再乘n^{-1}
+void intt(vector<int>&a){
+	if(!a.empty()) reverse(a.begin()+1,a.end());
+	ntt(a);
+	int n=a.size(),lg=__builtin_ctz(n);
+	if(!invlen[lg]) invlen[lg]=ksm(n,mod-2);
+	for(int &x:a) x=(ll)x*invlen[lg]%mod;
+}
+//lim=-1：返回完整卷积
+//lim>=0：只保留前lim项，即返回A(x)B(x) (mod x^(lim))
+//若只保留次数不超过n的项，应传入n+1
+vector<int> mul(vector<int>a,vector<int>b,int lim=-1){
+	if(a.empty()||b.empty()||lim==0) return {};
+	if(lim>0){
+		if((int)a.size()>lim) a.resize(lim);
+		if((int)b.size()>lim) b.resize(lim);
+	}
+	size_t all_size=a.size()+b.size()-1;
+	if(all_size>(size_t(1)<<__builtin_ctz(mod-1)))
+		throw length_error("unsupported NTT length");
+	int all=all_size;
+	int need=(lim<0?all:min(all,lim));
+	int len=1;
+	while(len<all) len<<=1;
+	a.resize(len);b.resize(len);
+	ntt(a);ntt(b);
+	for(int i=0;i<len;i++) a[i]=(ll)a[i]*b[i]%mod;
+	intt(a);
+	a.resize(need);
+	return a;
+}
+\end{ACMCode}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】形式幂级数逆、对数、指数、开根与幂}
+\TemplateInfo{在模 998244353 下进行常见形式幂级数运算。}{每种运算均为 $O(n\log n)$}{整理补充；依赖带截断 NTT；n 为保留项数，系数已归一化。逆要求常数非零，ln/开根要求常数为 1，exp 要求常数为 0。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}逆用 $B'=B(2-AB)$，$\ln A=\int A'/A$，$\exp$ 和平方根使用 Newton 迭代。\par
+\textbf{怎么用：}先复制带截断 NTT。保留前 $n$ 项，实际变换长度最多 $2^{23}$。例如 $\ln(1+x)$ 的二次系数为 499122176；幂指数须非负。\par
+\textbf{例：}依赖带截断 NTT；poly\_ln(\{1,1\},3) 得 [0,1,499122176]。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+using Poly=vector<int>;
+Poly deriv(Poly a){
+	if(a.size()<=1) return {0};
+	for(int i=1;i<(int)a.size();i++) a[i-1]=1LL
+		*a[i]*i%mod;
+	a.pop_back();return a;
+}
+Poly integral(Poly a){
+	int n=a.size();a.push_back(0);
+	for(int i=n;i>=1;i--) a[i]=1LL*a[i-1]
+		*ksm(i,mod-2)%mod;
+	a[0]=0;return a;
+}
+Poly poly_inv(const Poly &a,int n){
+	if(!n) return {};
+	assert(n>0&&n<mod&&!a.empty()&&a[0]!=0);
+	Poly r(1,ksm(a[0],mod-2));
+	for(int len=2;len<2*n;len<<=1){
+		int m=min(len,n);
+		Poly f(a.begin(),
+			a.begin()+min((int)a.size(),m));
+		Poly rr=mul(r,r,m),t=mul(rr,f,m);r.resize(m);
+		for(int i=0;i<m;i++)
+			r[i]=(2LL*r[i]-(i<(int)t.size()?t[i]:0)
+				+mod)%mod;
+	}
+	r.resize(n);return r;
+}
+Poly poly_ln(const Poly &a,int n){
+	if(!n) return {};
+	assert(n>0&&n<mod&&!a.empty()&&a[0]==1);
+	Poly f(a.begin(),a.begin()+min((int)a.size(),n));
+	Poly r=mul(deriv(f),poly_inv(f,n),n-1);
+	r=integral(r);r.resize(n);return r;
+}
+Poly poly_exp(const Poly &a,int n){
+	if(!n) return {};
+	assert(n>0&&n<mod&&(a.empty()||a[0]==0));
+	Poly r(1,1);
+	for(int len=2;len<2*n;len<<=1){
+		int m=min(len,n);
+		Poly q(a.begin(),
+			a.begin()+min((int)a.size(),m));
+		q.resize(m);
+		Poly l=poly_ln(r,m);q[0]=(q[0]+1)%mod;
+		for(int i=0;i<m;i++) q[i]=(q[i]-l[i]+mod)%mod;
+		r=mul(r,q,m);r.resize(m);
+	}
+	r.resize(n);return r;
+}
+Poly poly_sqrt(const Poly &a,int n){
+	if(!n) return {};
+	assert(n>0&&n<mod&&!a.empty()&&a[0]==1);
+	Poly r(1,1);const int iv2=(mod+1)/2;
+	for(int len=2;len<2*n;len<<=1){
+		int m=min(len,n);
+		Poly f(a.begin(),
+			a.begin()+min((int)a.size(),m));
+		Poly t=mul(f,poly_inv(r,m),m);r.resize(m);
+		for(int i=0;i<m;i++) r[i]=1LL
+			*(r[i]+t[i])*iv2%mod;
+	}
+	r.resize(n);return r;
+}
+Poly poly_pow(const Poly &a,long long k,int n){
+	if(!n) return {};
+	assert(n>0&&n<mod&&k>=0);
+	if(k==0){Poly r(n);r[0]=1;return r;}
+	int p=0;while(p<(int)a.size()&&a[p]==0)p++;
+	if(p==(int)a.size()||p>(n-1)/k) return Poly(n,0);
+	int shift=p*k,m=n-shift;
+	int c=a[p],iv=ksm(c,mod-2);
+	Poly f(a.begin()+p,
+		a.begin()+p+min((int)a.size()-p,m));
+	for(int &x:f) x=1LL*x*iv%mod;
+	Poly l=poly_ln(f,m);
+	for(int &x:l) x=1LL*x*(k%mod)%mod;
+	Poly r=poly_exp(l,m);int ck=ksm(c,k%(mod-1));
+	for(int &x:r) x=1LL*x*ck%mod;
+	r.insert(r.begin(),shift,0);return r;
+}
+\end{ACMCode}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】任意模数卷积}
+\TemplateInfo{分别在三个 NTT 友好模数下卷积，再用 CRT 合并到指定模数。}{$O(n\log n)$}{整理补充；MOD 为正；支持负输入。变换长度最多 2\textasciicircum{}21，归一化后的整数系数必须小于三模积。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}在三个 NTT 友好模数下求卷积，再用 CRT 恢复系数。\par
+\textbf{怎么用：}调用 \texttt{mulmod(a,b,MOD)}。例如 $[-1]*[1]$ 模 $10^9+7$ 得 $10^9+6$。超过长度或系数上界时抛出异常；可用拆系数卷积。\par
+\textbf{例：}mulmod(\{-1\},\{1\},1000000007) 得 [1000000006]；实际变换长度最多 2\textasciicircum{}21。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+using ll=long long;using i128=__int128_t;
+ll pw(ll a,ll b,ll p){
+	ll r=1;
+	for(;b;b>>=1,a=(i128)a*a%p) if(b&1) r=(i128)r*a%p;
+	return r;
+}
+template<ll P,ll G>
+vector<ll> conv_ntt(vector<ll> a,vector<ll> b){
+	if(a.empty()||b.empty()) return {};
+	int need=a.size()+b.size()-1,n=1;
+	while(n<need)n<<=1;
+	a.resize(n);b.resize(n);
+	auto ntt=[&](vector<ll>&f,bool inv){
+		for(int i=1,j=0;i<n;i++){
+			int bit=n>>1;
+			for(;j&bit;bit>>=1) j^=bit;
+			j^=bit;
+			if(i<j)swap(f[i],f[j]);
+		}
+		for(int len=2;len<=n;len<<=1){
+			ll w0=pw(G,(P-1)/len,P);
+			if(inv)w0=pw(w0,P-2,P);
+			for(int i=0;i<n;i+=len){
+				ll w=1;
+				for(int j=0;j<len/2;j++){
+					ll x=f[i+j],
+						y=(i128)f[i+j+len/2]*w%P;
+					f[i+j]=(x+y)%P;
+					f[i+j+len/2]=(x-y+P)%P;
+					w=(i128)w*w0%P;
+				}
+			}
+		}
+		if(inv){
+			ll iv=pw(n,P-2,P);
+			for(ll &x:f)x=(i128)x*iv%P;
+		}
+	};
+	for(ll &x:a) x=(x%P+P)%P;
+	for(ll &x:b) x=(x%P+P)%P;
+	ntt(a,0);
+	ntt(b,0);
+	for(int i=0;i<n;i++)a[i]=(i128)a[i]*b[i]%P;
+	ntt(a,1);a.resize(need);return a;
+}
+vector<ll> mulmod(vector<ll>a,vector<ll>b,ll MOD){
+	const ll p1=998244353,p2=1004535809,p3=469762049;
+	if(MOD<=0) throw invalid_argument(
+		"modulus must be positive");
+	if(a.empty()||b.empty()) return {};
+	const size_t max_len=1<<21;
+	if(a.size()>max_len||b.size()>max_len||
+	   a.size()+b.size()-1>max_len)
+		throw length_error("NTT length exceeds 2^21");
+	auto norm=[MOD](ll &x){x%=MOD;if(x<0) x+=MOD;};
+	for(ll &x:a) norm(x);
+	for(ll &x:b) norm(x);
+	i128 product=(i128)p1*p2*p3;
+	i128 term=(i128)*max_element(a.begin(),a.end())
+		*(*max_element(b.begin(),b.end()));
+	if(term>(product-1)/min(a.size(),b.size()))
+		throw overflow_error(
+			"CRT coefficient bound exceeded");
+	auto a1=conv_ntt<p1,3>(a,b),a2=conv_ntt<p2,
+		3>(a,b),a3=conv_ntt<p3,3>(a,b);
+	ll iv12=pw(p1%p2,p2-2,p2);
+	ll p12mod3=(i128)p1*p2%p3,
+		iv123=pw(p12mod3,p3-2,p3);
+	vector<ll> ans(a1.size());
+	for(int i=0;i<(int)ans.size();i++){
+		ll t2=(a2[i]-a1[i])%p2;
+		if(t2<0) t2+=p2;
+		t2=(i128)t2*iv12%p2;
+		i128 x=a1[i]+(i128)p1*t2;
+		ll t3=(a3[i]-(ll)(x%p3))%p3;if(t3<0)t3+=p3;
+		t3=(i128)t3*iv123%p3;
+		ans[i]=(x%MOD+(i128)(p1%MOD)*(p2%MOD)
+			%MOD*t3)%MOD;
+	}
+	return ans;
+}
+\end{ACMCode}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】几何手敲 G01：公共点向量（浮点）}
+\label{geo:G01}
+\TemplateInfo{公共点向量（浮点）}{基本运算O(1)}{整理补充；有限坐标，按题目量级调 geps。字典序比较使用原始坐标。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}本段使用的几何定义和模型见下方调用说明；公共运算与依赖按G编号选取。\par
+\textbf{怎么用：}依赖：默认已引入 bits/stdc++.h 和 using namespace std。点写 \texttt{P\{x,y\}}。保留原来的 \texttt{a*b} 叉积和 \texttt{a\&b} 点积，也可写 \texttt{cross(a,b)} 和 \texttt{dot(a,b)}。\texttt{orient(a,b,c)} 返回转向符号。\par
+\textbf{例：}坐标有限。orient((0,0),(1,0),(0,1))=1。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+using db=long double;
+const db geps=1e-12,pi=acosl(-1.L);
+int sgn(db x){return (x>geps)-(x<-geps);}
+struct P{
+	db x,y;
+	P operator+(P b)const{return {x+b.x,y+b.y};}
+	P operator-(P b)const{return {x-b.x,y-b.y};}
+	P operator*(db k)const{return {x*k,y*k};}
+	P operator/(db k)const{return {x/k,y/k};}
+	db operator*(P b)const{return x*b.y-y*b.x;}
+	db operator&(P b)const{return x*b.x+y*b.y;}
+	bool operator<(P b)const{
+		return tie(x,y)<tie(b.x,b.y);
+	}
+	bool operator==(P b)const{return x==b.x&&y==b.y;}
+};
+db cross(P a,P b){return a*b;}
+db dot(P a,P b){return a&b;}
+int orient(P a,P b,P c){return sgn(cross(b-a,c-a));}
+db len(P a){return sqrtl(dot(a,a));}
+P rot(P a){return {-a.y,a.x};} //逆时针90度
+\end{ACMCode}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】几何手敲 G02：线段包含与相交}
+\label{geo:G02}
+\TemplateInfo{线段包含与相交}{O(1)}{整理补充；允许零长线段。需要交点坐标时用 G07 的 segpts。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}本段使用的几何定义和模型见下方调用说明；公共运算与依赖按G编号选取。\par
+\textbf{怎么用：}依赖：G01 的 P 或 G12 的 I。on(p,a,b) 含端点。seg(a,b,c,d) 含端点和重叠，最后传 true 只判断严格交。\par
+\textbf{例：}依赖 G01。线段 (0,0)–(2,0) 和 (1,-1)–(1,1) 严格相交。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+template<class T>
+bool on(T p,T a,T b){
+	if(a==b) return p==a;
+	return !orient(a,b,p)&&dot(p-a,p-b)<=0;
+}
+template<class T>
+bool seg(T a,T b,T c,T d,bool strict=false){
+	int x=orient(a,b,c),y=orient(a,b,d);
+	int z=orient(c,d,a),w=orient(c,d,b);
+	if(x*y<0&&z*w<0) return true;
+	return !strict&&(on(a,c,d)||on(b,c,d)||on(c,a,b)
+		||on(d,a,b));
+}
+\end{ACMCode}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】几何手敲 G03：直线交点、垂足与距离}
+\label{geo:G03}
+\TemplateInfo{直线交点、垂足与距离}{O(1)}{整理补充；直线端点须不同。dseg 允许零长线段。参数式直线可用 a、a+u 作为端点。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}本段使用的几何定义和模型见下方调用说明；公共运算与依赖按G编号选取。\par
+\textbf{怎么用：}依赖：G01。meet(a,b,c,d,p) 成功才读取 p。foot(p,a,b) 求垂足，dline 和 dseg 分别求点到直线及线段的距离，reflect 求对称点。midperp(a,b) 返回中垂线上的两点。\par
+\textbf{例：}依赖 G01。过 (0,0)、(1,1) 与过 (0,1)、(1,0) 的直线交于 (0.5,0.5)。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+//依赖G01：P、sgn、cross、dot、len
+bool meet(P a,P b,P c,P d,P &p){
+	P u=b-a,v=d-c;db z=cross(u,v);
+	if(!sgn(z)) return false;
+	p=a+u*(cross(c-a,v)/z);return true;
+}
+P foot(P p,P a,P b){
+	P u=b-a;return a+u*(dot(p-a,u)/dot(u,u));
+}
+db dline(P p,P a,P b){return len(p-foot(p,a,b));}
+P reflect(P p,P a,P b){return foot(p,a,b)*2-p;}
+pair<P,P> midperp(P a,P b){
+	P p=(a+b)/2;
+	return {p,p+rot(b-a)};
+}
+db dseg(P p,P a,P b){
+	P u=b-a;db z=dot(u,u);
+	if(z==0) return len(p-a);
+	db t=clamp(dot(p-a,u)/z,0.L,1.L);
+	return len(p-a-u*t);
+}
+\end{ACMCode}
+
+\Needspace{10\baselineskip}
+
+\subsection{【模板】几何手敲 G04：凸包与凸性}
+\label{geo:G04}
+\TemplateInfo{凸包与凸性}{建包O(n log n)，判凸O(n)}{整理补充；空集、点、线段和全共线点集可建包。isconv 要求面积非零。}
+\begin{AlgorithmDetails}
+\textbf{公式/原理：}本段使用的几何定义和模型见下方调用说明；公共运算与依赖按G编号选取。\par
+\textbf{怎么用：}依赖：G01 的 P 或 G12 的 I。hull(a) 返回严格逆时针凸包，首尾不重复。hull(a,false) 保留共线边界点。isconv(a) 检查已按边界顺序给出的简单多边形，传 true 时要求严格凸。\par
+\textbf{例：}依赖 G01。单位方形四个顶点加一个重复顶点，凸包仍有 4 个顶点。\par
+\end{AlgorithmDetails}
+\begin{ACMCode}
+template<class T>
+void hulladd(vector<T> &h,T p,int t,bool strict){
+	while((int)h.size()>t){
+		int z=orient(h[h.size()-2],h.back(),p);
+		if(strict?z>0:z>=0) break;
+		h.pop_back();
+	}
+	h.push_back(p);
+}
+template<class T>
+vector<T> hull(vector<T> a,bool strict=true){
+	sort(a.begin(),a.end());
+	a.erase(unique(a.begin(),a.end()),a.end());
+	int n=a.size();if(n<=2) return a;
+	bool col=true;
+	for(T p:a) if(orient(a[0],a.back(),p)) col=false;
+	if(col) return strict?vector<T>{a[0],a.back()}:a;
+	vector<T> h;
+	for(T p:a) hulladd(h,p,1,strict);
+	int t=h.size();
+	for(int i=n-2;i>=0;i--) hulladd(h,a[i],t,strict);
+	h.pop_back();return h;
+}
+template<class T>
+bool isconv(const vector<T> &a,bool strict=false){
+	int n=a.size(),s=0;
+	for(int i=0;i<n;i++){
+		int z=orient(a[i],a[(i+1)%n],a[(i+2)%n]);
+		if(!z&&strict) return false;
+		if(z&&s&&z!=s) return false;
+		if(z) s=z;
+	}
+	return s!=0;
+}
+\end{ACMCode}
+
+\end{document}

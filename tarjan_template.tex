@@ -1,0 +1,1030 @@
+\documentclass[a4paper,UTF8]{ctexart}
+\usepackage[margin=1.25cm,top=1.35cm,bottom=1.45cm,headsep=3mm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array,multicol}
+\usepackage{enumitem,fancyhdr,lastpage,hyperref,xcolor}
+\usepackage{fvextra}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt}
+\setlist{nosep,leftmargin=1.5em}
+\pagestyle{fancy}\fancyhf{}
+\lhead{Tarjan 专题板子}\rhead{Lotus}
+\cfoot{\thepage/\pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.35pt}
+\newcommand{\codefont}{\fontsize{8.6pt}{9pt}\selectfont}
+\DefineVerbatimEnvironment{Code}{Verbatim}{fontsize=\codefont,breaklines=true,breakanywhere=false,breaksymbolleft={},breaksymbolright={}}
+\newcommand{\key}[1]{\textcolor{red!70!black}{\textbf{#1}}}
+\newcommand{\tagx}[1]{\fcolorbox{blue!45!black}{blue!4}{\strut\textbf{#1}}}
+\title{Tarjan 专题板子}
+\author{Lotus}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-2em}
+\tableofcontents
+\clearpage
+
+\section{总览：先认清对象，再扎口袋}
+\subsection{模型选择}
+\begin{center}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.18\linewidth}>{\raggedright\arraybackslash}p{.25\linewidth}>{\raggedright\arraybackslash}p{.45\linewidth}@{}}
+\toprule
+对象&要找什么&应该使用\\\midrule
+有向图&互相可达的极大点集&SCC；缩点后得到 DAG\\
+无向图&删一条边使连通块增加&桥（割边），判定 $low_v>dfn_u$\\
+无向图&删一个点使连通块增加&割点，判定 $low_v\ge dfn_u$，根单独判断\\
+无向图&删去桥后的连通块&边双；先删桥，再染色\\
+无向图&删点连通性与极大点块&点双；满足 $low_v\ge dfn_u$ 时扎口袋\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\key{有向图的“强割点/强桥”不是下面无向图割点/桥模板。}删除后让 SCC 数增加的强割点、强桥通常需要支配树等工具；Tarjan 低链模板不能直接套。
+
+\subsection{公共头部}
+下面每个核心模板都按独立手敲设计。点号、边号、时间戳可用 32 位，路径和与点对数按题意选位宽。SCC、原边编号版和点双主版使用显式栈；若只抄备选的递归段，按最坏 DFS 深度核算栈。
+\begin{Code}
+#include<bits/stdc++.h>
+using namespace std;
+#define int long long
+#define endl '\n'
+\end{Code}
+
+\subsection{dfn 与 low}
+\begin{itemize}
+\item $dfn_u$：DFS 首次访问 $u$ 的时间戳。
+\item 无向图中，$low_u$：从 $u$ 的 DFS 子树出发，走若干树边后至多走一条返祖边，能到达的最小 $dfn$。
+\item 有向图 SCC 中，遇到已访问且仍在 Tarjan 分量栈内的 $v$，用 $dfn_v$ 更新。这个分量栈还含已退出 DFS 调用、但尚未归入 SCC 的点。显式 DFS 帧另存当前扫描的边下标。
+\end{itemize}
+
+\subsection{扎口袋口诀}
+\begin{itemize}
+\item SCC：$low_u=dfn_u$，从栈顶一直弹到 $u$，整个口袋是一个 SCC。
+\item 点双：对子树根 $v$，若 $low_v\ge dfn_u$，从栈顶弹到 $v$，再把边界点 $u$ 放入口袋。
+\item 桥：$low_v>dfn_u$，说明 $v$ 子树没有别的路回到 $u$ 或更高处。
+\item 边双：先标桥，再越过所有非桥边染色；每种颜色就是一个 e-DCC。
+\end{itemize}
+
+\subsection{无向图为什么必须跳“父边”而不是“父点”}
+重边时，$u$ 与父亲 $fa$ 可能有两条边：DFS 走的只有一条，另一条是合法返祖边。若写 \texttt{if(v==fa) continue}，会把两条都跳掉，错误地判桥。所以下文传边号 \texttt{pe}，只跳走来的那一条边。
+
+\section{有向图：强连通分量 SCC}
+\subsection{结论与接口}
+\begin{itemize}
+\item \texttt{bel[u]}：$u$ 所在 SCC 编号；\texttt{dcc[i]}：第 $i$ 个 SCC 的点。
+\item \texttt{tot}：SCC 数。Tarjan 弹栈顺序是缩点 DAG 的逆拓扑序；依赖编号方向时应核对实现，不要死记大小关系。
+\item 调用前保存原边到 \texttt{eg}，缩点时过滤 \texttt{bel[u]==bel[v]}，排序去重可避免重边影响入度。
+\end{itemize}
+
+\subsection{SCC 核心 + 缩点}
+\noindent\textbf{依赖：}有向图；点编号 $1\ldots n$，$n<N$。显式 DFS 栈与 SCC 分量栈分开。\par
+\noindent\textbf{调用：}每组读边前 \texttt{init\_scc(n)}；读边时同时写 \texttt{e[u]}、\texttt{eg}，然后 \texttt{get\_scc(n); build\_dag();}。缩点图可重复构建。
+\begin{Code}
+const int N=5e5+5;
+vector<int> e[N],g[N],dcc[N];
+vector<pair<int,int>> eg;
+int dfn[N],low[N],stk[N],bel[N];
+int tim,top,tot,scc_lim;
+
+void init_scc(int n){
+    for(int i=1;i<=tot;i++) g[i].clear(),dcc[i].clear();
+    for(int i=0;i<=max(n,scc_lim);i++){
+        e[i].clear();
+        dfn[i]=low[i]=bel[i]=0;
+    }
+    eg.clear();tim=top=tot=0;scc_lim=n;
+}
+void tarjan(int u){
+    vector<pair<int,int>> st;
+    auto push=[&](int v){
+        dfn[v]=low[v]=++tim;stk[++top]=v;
+        st.push_back({v,0});
+    };
+    push(u);
+    while(!st.empty()){
+        auto &[x,i]=st.back();
+        if(i<(int)e[x].size()){
+            int v=e[x][i++];
+            if(!dfn[v]) push(v);
+            else if(!bel[v]) low[x]=min(low[x],dfn[v]);
+            continue;
+        }
+        int v=x;
+        if(low[v]==dfn[v]){
+            ++tot;int w;
+            do{
+                w=stk[top--];bel[w]=tot;
+                dcc[tot].push_back(w);
+            }while(w!=v);
+        }
+        st.pop_back();
+        if(!st.empty()){
+            int f=st.back().first;
+            low[f]=min(low[f],low[v]);
+        }
+    }
+}
+void get_scc(int n){
+    scc_lim=max(scc_lim,n);
+    for(int i=1;i<=n;i++) if(!dfn[i]) tarjan(i);
+}
+void build_dag(){
+    for(int i=1;i<=tot;i++) g[i].clear();
+    vector<pair<int,int>> a;
+    for(auto [u,v]:eg) if(bel[u]!=bel[v])
+        a.push_back({bel[u],bel[v]});
+    sort(a.begin(),a.end());
+    a.erase(unique(a.begin(),a.end()),a.end());
+    for(auto [u,v]:a) g[u].push_back(v);
+}
+\end{Code}
+
+\subsection{缩点 DAG 最长权值路（P3387 型）}
+\noindent\textbf{依赖：}上一段 SCC；原题点权非负，允许重复经过原点且每个点权只计一次。累计权值用 64 位。\par
+\noindent\textbf{调用：}\texttt{get\_scc(n)} 后填 \texttt{a[i]}，调用 \texttt{dag\_dp(n)}。同图换权可直接重算。
+\begin{Code}
+long long a[N],val[N],dp[N];
+int in[N];
+
+long long dag_dp(int n){
+    fill(val+1,val+tot+1,0);
+    fill(in+1,in+tot+1,0);
+    for(int i=1;i<=n;i++) val[bel[i]]+=a[i];
+    build_dag();
+    for(int u=1;u<=tot;u++)
+        for(auto v:g[u]) in[v]++;
+    queue<int> q;
+    for(int i=1;i<=tot;i++){
+        dp[i]=val[i];
+        if(!in[i]) q.push(i);
+    }
+    long long ans=tot?val[1]:0;
+    while(q.size()){
+        int u=q.front();q.pop();
+        ans=max(ans,dp[u]);
+        for(auto v:g[u]){
+            dp[v]=max(dp[v],dp[u]+val[v]);
+            if(!--in[v]) q.push(v);
+        }
+    }
+    return ans;
+}
+\end{Code}
+
+\subsection{SCC 常见建模}
+\begin{itemize}
+\item 互相可达、必须一起选、环上状态绑定：先缩 SCC，把环压成一个点。
+\item 最少加边使有向图强连通：缩点后若只有一个点答案为 $0$；否则答案为 $\max(\#\text{入度为0},\#\text{出度为0})$。
+\item 统计可达、最长路、方案依赖：缩点后在 DAG 上拓扑 DP。点/边权先按题意合并，重边是否去重要看统计目标。
+\end{itemize}
+
+\subsection{2-SAT 接口（可选）}
+\noindent\textbf{依赖：}依赖 SCC；变量为 $0\ldots n-1$，要求 $2n<N$。\par
+\noindent\textbf{调用：}每组先 \texttt{init\_2sat(n)}。用 \texttt{add\_or(x,a,y,b)} 添加 $(x=a)\lor(y=b)$；用 \texttt{add\_imp} 加逻辑蕴含及逆否边。另有强制、等价、异或、两个文字至多一真。最后 \texttt{solve\_2sat(n,ans)}。
+\begin{Code}
+//变量i：点2*i表示false，2*i+1表示true
+int id(int x,int v){return x*2+v;}
+void imply(int u,int v){e[u].push_back(v);eg.push_back({u,v});} // 单条图边
+void add_imp(int u,int v){imply(u,v);imply(v^1,u^1);}
+void add_or(int x,bool a,int y,bool b){
+    add_imp(id(x,a)^1,id(y,b));
+}
+void force(int x,bool a){add_or(x,a,x,a);}
+void add_eq(int x,int y){
+    add_or(x,0,y,1);add_or(x,1,y,0);
+}
+void add_xor(int x,int y){
+    add_or(x,1,y,1);add_or(x,0,y,0);
+}
+void at_most_one(int u,int v){add_imp(u,v^1);}
+// 传入文字编号；vars 为下一个可用的变量编号
+void at_most_one(const vector<int>& a,int& vars){
+    if(a.size()<2) return;
+    int pre=id(vars++,1);
+    add_imp(a[0],pre);
+    for(int i=1;i+1<(int)a.size();i++){
+        int cur=id(vars++,1);
+        add_imp(pre,cur);add_imp(a[i],cur);
+        add_imp(a[i],pre^1);
+        pre=cur;
+    }
+    add_imp(a.back(),pre^1);
+}
+void init_2sat(int n){
+    assert(n>0&&n<=(N-1)/2);
+    init_scc(2*n-1);
+}
+bool solve_2sat(int n,vector<int>& ans){
+    scc_lim=max(scc_lim,2*n-1);
+    for(int i=0;i<2*n;i++) if(!dfn[i]) tarjan(i);
+    ans.resize(n);
+    for(int i=0;i<n;i++){
+        if(bel[i*2]==bel[i*2+1]) return 0;
+        ans[i]=bel[i*2]>bel[i*2+1];
+    }
+    return 1;
+}
+\end{Code}
+
+\key{2-SAT 编号提醒：}接口已单独枚举 $0\ldots2n-1$；真假点编号异或 $1$。本模板 SCC 编号按弹栈产生，赋值式只与这一实现配套；若换实现，应以缩点拓扑方向重新核对。
+\par \key{多个文字至多一真：}长度为 $k$ 的列表用 $k-1$ 个辅助变量记录前缀是否已选，边数为线性。先预留总变量容量，\texttt{vars} 从原变量数开始递增，最终用实际的 \texttt{vars} 求解。至少一真若涉及三个以上文字，一般不能直接当成 2-SAT 子句。
+
+\section{无向图：桥（割边）}
+\subsection{核心判定}
+DFS 树边 $(u,v)$ 是桥，当且仅当
+\[
+low_v>dfn_u.
+\]
+严格大于不能写成大于等于：$low_v=dfn_u$ 表示 $v$ 子树仍能回到 $u$，而边 $(u,v)$ 可能处在环上。
+
+\subsection{桥：原边编号版（推荐）}
+\noindent\textbf{依赖：}$n<N,m<M$，原边编号 $1\ldots m$。支持重边、自环与非连通图。显式 DFS 栈。\par
+\noindent\textbf{调用：}每组先 \texttt{init\_bridge(n,m)}，再 \texttt{add\_edge(i,u,v)}、\texttt{get\_bridge(n)}。输出 \texttt{bdg[i]}、\texttt{cut[u]}、\texttt{pieces[u]}；另保留 DFS 父边和子树区间。
+\begin{Code}
+const int N=5e5+5,M=2e6+5;
+struct edge{int v,id;};
+vector<edge> e[N];
+int U[M],V[M],dfn[N],low[N],tim;
+bool bdg[M];
+int fa[N],pe[N],rt[N],out[N],ord[N],sep[N],pieces[N];
+int cc,bridge_n,bridge_m;
+bool cut[N];
+
+void init_bridge(int n,int m){
+    for(int i=1;i<=max(n,bridge_n);i++){
+        e[i].clear();dfn[i]=low[i]=sep[i]=pieces[i]=0;
+        fa[i]=pe[i]=rt[i]=out[i]=0;cut[i]=0;
+    }
+    fill(bdg+1,bdg+max(m,bridge_m)+1,0);
+    tim=cc=0;bridge_n=n;bridge_m=m;
+}
+void add_edge(int id,int u,int v){
+    bridge_m=max(bridge_m,id);
+    U[id]=u;V[id]=v;
+    e[u].push_back({v,id});
+    e[v].push_back({u,id});
+}
+void tarjan(int u,int parent_edge){
+    vector<pair<int,int>> st;
+    auto push=[&](int v,int f,int id){
+        fa[v]=f;pe[v]=id;rt[v]=u;
+        dfn[v]=low[v]=++tim;ord[tim]=v;
+        st.push_back({v,0});
+    };
+    push(u,0,parent_edge);
+    while(!st.empty()){
+        auto &[x,i]=st.back();
+        if(i<(int)e[x].size()){
+            auto [v,id]=e[x][i++];
+            if(id==pe[x]) continue;
+            if(!dfn[v]) push(v,x,id);
+            else low[x]=min(low[x],dfn[v]);
+            continue;
+        }
+        int v=x,f=fa[x];
+        out[v]=tim;
+        pieces[v]=sep[v]+(f!=0);
+        cut[v]=pieces[v]>1;
+        st.pop_back();
+        if(f){
+            low[f]=min(low[f],low[v]);
+            if(low[v]>dfn[f]) bdg[pe[v]]=1;
+            if(low[v]>=dfn[f]) ++sep[f];
+        }
+    }
+}
+void get_bridge(int n){
+    bridge_n=max(bridge_n,n);
+    for(int i=1;i<=n;i++) if(!dfn[i]) ++cc,tarjan(i,0);
+}
+\end{Code}
+
+\subsection{桥：正反边连续编号版（二选一）}
+\noindent\textbf{依赖：}递归备选。初始 \texttt{cnt=1}，两方向编号为 $2i,2i+1$。\par
+\noindent\textbf{调用：}每条无向边调用 \texttt{add\_edge(u,v)}，然后 \texttt{get\_bridge(n)}；\texttt{bdg[i]} 对应第 $i$ 条输入边。长链抄原边编号版。
+\begin{Code}
+const int N=5e5+5,M=2e6+5;
+struct edge{int v,id;};
+vector<edge> e[N];
+int dfn[N],low[N],tim,cnt=1;
+bool bdg[M];
+
+void add_edge(int u,int v){
+    e[u].push_back({v,++cnt});
+    e[v].push_back({u,++cnt});
+}
+void tarjan(int u,int pe){
+    dfn[u]=low[u]=++tim;
+    for(auto [v,id]:e[u]){
+        if(id==(pe^1)) continue;
+        if(!dfn[v]){
+            tarjan(v,id);
+            low[u]=min(low[u],low[v]);
+            if(low[v]>dfn[u]) bdg[id>>1]=1;
+        }else low[u]=min(low[u],dfn[v]);
+    }
+}
+void get_bridge(int n){
+    for(int i=1;i<=n;i++) if(!dfn[i]) tarjan(i,0);
+}
+\end{Code}
+
+\key{两版只能选一版抄。}原边编号版接口直观，适合输出原边；正反边版适合还要按方向访问反边的题。后者必须保证一对边连续加入，且 \texttt{cnt} 初值为 $1$。
+
+\section{无向图：边双连通分量与桥树}
+\subsection{定义与模型}
+删去所有桥后，每个剩余连通块就是一个边双连通分量（e-DCC）。将每个 e-DCC 缩成点、每座桥连成边，原图每个连通块会变成一棵桥树。
+
+\subsection{边双染色 + 桥树 + 补边}
+\noindent\textbf{依赖：}依赖“桥：原边编号版”。边双使用显式栈，桥树可能是一片森林。\par
+\noindent\textbf{调用：}每组 \texttt{init\_edcc(n)}；求桥后再 \texttt{get\_edcc(n); build\_tree(m);}。连通图可用 \texttt{add\_to\_2ecc()} 求补边条数。
+\begin{Code}
+vector<int> dcc[N],tr[N];
+int bel[N],tot,deg[N];
+
+void init_edcc(int n){
+    fill(bel+1,bel+n+1,0);
+    for(int i=1;i<=tot;i++){
+        dcc[i].clear();tr[i].clear();deg[i]=0;
+    }
+    tot=0;
+}
+void dfs(int u){
+    vector<int> st{u};bel[u]=tot;
+    while(!st.empty()){
+        int x=st.back();st.pop_back();
+        dcc[tot].push_back(x);
+        for(auto [v,id]:e[x]) if(!bdg[id]&&!bel[v]){
+            bel[v]=tot;st.push_back(v);
+        }
+    }
+}
+void get_edcc(int n){
+    for(int i=1;i<=n;i++) if(!bel[i]) ++tot,dfs(i);
+}
+void build_tree(int m){
+    for(int i=1;i<=tot;i++) tr[i].clear(),deg[i]=0;
+    for(int i=1;i<=m;i++) if(bdg[i]){
+        int u=bel[U[i]],v=bel[V[i]];
+        tr[u].push_back(v);tr[v].push_back(u);
+        deg[u]++;deg[v]++;
+    }
+}
+//原图连通：至少补多少条边，使图变成边双连通图
+int add_to_2ecc(){
+    if(tot==1) return 0;
+    int leaf=0;
+    for(int i=1;i<=tot;i++) leaf+=(deg[i]==1);
+    return (leaf+1)/2;
+}
+\end{Code}
+
+\subsection{桥树常见套用}
+\begin{itemize}
+\item 两点间必经桥数：缩点后变成桥树上两点距离，可用 LCA。
+\item 加最少边使\textbf{连通}无向图边双连通：桥树叶子数为 $L$，答案 $\lceil L/2\rceil$，即 \texttt{(L+1)/2}。
+\item 原图不连通时，桥树是森林，上式不能直接对全图使用；先看题目是否允许跨连通块加边，再统一设计叶端配对。
+\item 边双内任意一条边都不是桥；同一 e-DCC 内任意两点之间至少存在两条边不重复路径。
+\end{itemize}
+
+\section{无向图：割点}
+\subsection{判定式}
+设 $v$ 是 $u$ 的 DFS 子节点。非根节点 $u$ 是割点，当存在
+\[
+low_v\ge dfn_u.
+\]
+DFS 根没有父侧，必须单独判断：根拥有至少两个 DFS 子树时才是割点。这里 \texttt{son} 数的是 DFS 树儿子，不是度数。
+
+\subsection{割点：原边编号版}
+\noindent\textbf{依赖：}递归短版；无向边的两个方向使用相同编号。\par
+\noindent\textbf{调用：}建图后调用 \texttt{get\_cut(n)}；\texttt{cut[u]} 为割点标记。长链直接用求桥主版中的 \texttt{cut[u]}。
+\begin{Code}
+const int N=5e5+5;
+struct edge{int v,id;};
+vector<edge> e[N];
+int dfn[N],low[N],tim;
+bool cut[N];
+
+void tarjan(int u,int pe){
+    dfn[u]=low[u]=++tim;int son=0;
+    for(auto [v,id]:e[u]){
+        if(id==pe) continue;
+        if(!dfn[v]){
+            son++;tarjan(v,id);
+            low[u]=min(low[u],low[v]);
+            if(pe&&low[v]>=dfn[u]) cut[u]=1;
+        }else low[u]=min(low[u],dfn[v]);
+    }
+    if(!pe&&son>=2) cut[u]=1;
+}
+void get_cut(int n){
+    for(int i=1;i<=n;i++) if(!dfn[i]) tarjan(i,0);
+}
+\end{Code}
+
+\subsection{删点后的连通块数量}
+对非根 $u$，令 $k$ 为满足 $low_v\ge dfn_u$ 的 DFS 子树数，则在 $u$ 所在原连通块中删掉 $u$ 后得到 $k+1$ 块；根删后得到 \texttt{son} 块。若题目问全图连通块数，还要加上原先其他连通块。
+
+\section{无向图：点双连通分量}
+\subsection{扎口袋过程}
+发现树边 $(u,v)$ 且 $low_v\ge dfn_u$ 时，$v$ 子树不能越过 $u$ 回到祖先。把点栈弹到 $v$，再加入边界点 $u$，得到一个点双。割点会同时属于多个点双，普通点只属于一个。孤立点单独作为一个点双。
+
+\subsection{点双 + 割点（点栈版）}
+\noindent\textbf{依赖：}无向图、原边编号从 1 起，显式 DFS 栈；自环不单独建块。\par
+\noindent\textbf{调用：}每组先 \texttt{init\_vdcc(n)}，将无向边写入两侧邻接表，再 \texttt{get\_vdcc(n)}；\texttt{dcc[1..tot]} 为点双，\texttt{cut[u]} 为割点。
+\begin{Code}
+const int N=5e5+5;
+struct edge{int v,id;};
+vector<edge> e[N];
+vector<int> dcc[N];
+int dfn[N],low[N],stk[N];
+int tim,top,tot,vdcc_lim;
+bool cut[N];
+
+void init_vdcc(int n){
+    for(int i=1;i<=max(n,vdcc_lim);i++){
+        e[i].clear();dcc[i].clear();
+        dfn[i]=low[i]=0;cut[i]=0;
+    }
+    tim=top=tot=0;vdcc_lim=n;
+}
+void tarjan(int u,int pe){
+    struct frame{int u,pe,i,son;};
+    vector<frame> st;
+    auto push=[&](int v,int id){
+        dfn[v]=low[v]=++tim;stk[++top]=v;
+        st.push_back({v,id,0,0});
+    };
+    push(u,pe);
+    while(!st.empty()){
+        auto &[x,id,i,son]=st.back();
+        if(i<(int)e[x].size()){
+            auto [v,j]=e[x][i++];
+            if(j==id) continue;
+            if(!dfn[v]) ++son,push(v,j);
+            else low[x]=min(low[x],dfn[v]);
+            continue;
+        }
+        int v=x;
+        if(st.size()==1){
+            if(!son) dcc[++tot].push_back(v);
+            cut[v]=son>1;
+        }
+        st.pop_back();
+        if(st.empty()) continue;
+        int f=st.back().u;
+        low[f]=min(low[f],low[v]);
+        if(low[v]<dfn[f]) continue;
+        if(st.back().pe) cut[f]=1;
+        ++tot;int w;
+        do{
+            w=stk[top--];dcc[tot].push_back(w);
+        }while(w!=v);
+        dcc[tot].push_back(f);
+    }
+}
+void get_vdcc(int n){
+    vdcc_lim=max(vdcc_lim,n);
+    for(int i=1;i<=n;i++) if(!dfn[i]){
+        tarjan(i,0);top=0;
+    }
+}
+\end{Code}
+
+\subsection{点双输出与性质}
+\begin{itemize}
+\item 输出第 $i$ 个点双：遍历 \texttt{dcc[i]}；点的顺序无意义。
+\item 一条桥 $(u,v)$ 也形成大小为 $2$ 的点双；孤立点形成大小为 $1$ 的点双。
+\item 两个不同点双至多共享一个点；共享点必为割点。
+\item 若题目要求列出点双包含的原边编号，见后续按原边编号输出的接口。点栈版输出顶点；自环是否单列按题意处理。
+\end{itemize}
+
+\subsection{圆方树（Block-Cut Tree）}
+\noindent\textbf{依赖：}依赖点双模板；每个原点是圆点，每个点双新建一个方点。\par
+\noindent\textbf{调用：}\texttt{auto tr=build\_tree(n)}；若原图连通则得到树，否则得到森林。
+\begin{Code}
+//依赖点双模板；原点1..n，方点n+1..n+tot
+vector<vector<int>> build_tree(int n){
+    vector<vector<int>> tr(n+tot+1);
+    for(int i=1;i<=tot;i++){
+        int x=n+i;
+        for(auto u:dcc[i]){
+            tr[x].push_back(u);
+            tr[u].push_back(x);
+        }
+    }
+    return tr;
+}
+\end{Code}
+
+\subsection{圆方树怎么用}
+\begin{itemize}
+\item 方点 $n+i$ 连接点双 \texttt{dcc[i]} 中所有原点。割点自然连接多个方点，无须另判。
+\item 原图中的“路径必须经过哪些割点”、删点影响、路径并等问题，常转为圆方树上的路径/LCA/树 DP。
+\item 统计路径上的原点或割点时给圆点赋权；统计经过的点双时给方点赋权。注意路径端点是否计入。
+\end{itemize}
+\section{缩点 DAG 的常见应用}
+
+\begin{itemize}
+\item 缩点后每条弧由大编号指向小编号。最长路、计数按编号递减转移；先确认路径可重复经过原点、点权只计一次等题意。
+\item 整图变强连通的最少增边数：SCC 数大于 1 时为源点数与汇点数的较大值，孤立的缩点同时计入两类。构造方案时，依次为每个源匹配一个可达且未匹配的汇，让匹配对首尾相接形成环。
+\item 未匹配的源一定能到某个已匹配的汇，未匹配的汇一定能从某个已匹配的源到达。将未匹配汇指向未匹配源；多出来的端点接到已有环上。所得边数等于最少值。构造需要逐源搜索，数据大时先核对复杂度。
+\item 唯一汇 SCC 存在时，任意 SCC 都能到它。原点查询先转成 \texttt{bel[u]}；同一 SCC 中两点互达。判顶点是否在有向环上时，大小为 1 的 SCC 只有存在自环才计入。
+\item 去重缩点图上的路径数统计 SCC 序列，起终点相同时含一条空路径。若题意区分平行原边，要保留重边或乘边数。下面单次可达遍历适合少量询问；小规模大量询问可按编号递增合并后继的位集。
+\item 2-SAT 先把等价、异或等条件变成二元子句。欲验证某个文字是否在所有解里为真，先判可满足，再查其否定能否到达它。可用蕴含图的缩点 DAG，文字编号为 \texttt{id(x,a)}。
+\end{itemize}
+
+\subsection{缩点 DAG：度数、可达与路径数}
+\noindent\textbf{依赖：}依赖 SCC 与去重缩点图；参数为 SCC 编号，编号按弹栈递增。\par
+\noindent\textbf{调用：}\texttt{build\_dag(); dag\_degree();} 后可查最少增边条数和唯一汇。对缩点 $2\to1$，从 2 到 1 可达，路径数为 1。
+\begin{Code}
+vector<int> din,dout;
+void dag_degree(){
+    din.assign(tot+1,0);dout.assign(tot+1,0);
+    for(int u=1;u<=tot;u++)
+        for(int v:g[u]) ++dout[u],++din[v];
+}
+int min_strong_edges(){
+    if(tot<=1) return 0;
+    int s=0,t=0;
+    for(int i=1;i<=tot;i++) s+=!din[i],t+=!dout[i];
+    return max(s,t);
+}
+int unique_sink(){
+    int t=0;
+    for(int i=1;i<=tot;i++) if(!dout[i]){
+        if(t) return 0;
+        t=i;
+    }
+    return t;
+}
+vector<char> cyclic_scc(){
+    vector<char> has(tot+1);
+    for(int i=1;i<=tot;i++) has[i]=dcc[i].size()>1;
+    for(auto [u,v]:eg) if(u==v) has[bel[u]]=1;
+    return has;
+}
+bool dag_reach(int s,int t){
+    vector<char> vis(tot+1);
+    vector<int> st{s};vis[s]=1;
+    while(!st.empty()){
+        int u=st.back();st.pop_back();
+        if(u==t) return true;
+        for(int v:g[u]) if(!vis[v]){
+            vis[v]=1;st.push_back(v);
+        }
+    }
+    return false;
+}
+long long dag_ways(int s,int t,long long mod){
+    assert(mod>0);
+    vector<long long> dp(tot+1);
+    dp[s]=1%mod;
+    for(int u=tot;u>=1;u--)
+        for(int v:g[u]) dp[v]=((__int128)dp[v]+dp[u])%mod;
+    return dp[t];
+}
+\end{Code}
+
+\subsection{强连通最少增边方案}
+\noindent\textbf{依赖：}依赖 SCC、缩点图及 \texttt{dag\_degree()}。允许任意补有向边，逐源搜索适合较小图。\par
+\noindent\textbf{调用：}\texttt{augment\_scc()} 返回原点端点对。原图只有 $1\to2$ 时，补 $2\to1$。
+\begin{Code}
+// 返回新增有向边的原点端点
+vector<pair<int,int>> augment_scc(){
+    vector<pair<int,int>> ans,matched;
+    if(tot<=1) return ans;
+    vector<int> mark(tot+1),us,ut;
+    vector<char> used(tot+1);
+    for(int s=1;s<=tot;s++) if(!din[s]){
+        vector<int> st{s};mark[s]=s;
+        int t=0;
+        while(!st.empty()){
+            int u=st.back();st.pop_back();
+            if(!dout[u]&&!used[u]){t=u;break;}
+            for(int v:g[u]) if(mark[v]!=s){
+                mark[v]=s;st.push_back(v);
+            }
+        }
+        if(t) used[t]=1,matched.push_back({s,t});
+        else us.push_back(s);
+    }
+    for(int t=1;t<=tot;t++) if(!dout[t]&&!used[t]) ut.push_back(t);
+    auto add=[&](int t,int s){ans.push_back({dcc[t][0],dcc[s][0]});};
+    int k=matched.size();
+    for(int i=0;i<k;i++) add(matched[i].second,matched[(i+1)%k].first);
+    int p=max(us.size(),ut.size());
+    for(int i=0;i<p;i++){
+        int s=i<(int)us.size()?us[i]:matched[0].first;
+        int t=i<(int)ut.size()?ut[i]:matched[0].second;
+        add(t,s);
+    }
+    return ans;
+}
+\end{Code}
+\section{无向图删点删边与按边输出点双}
+
+\begin{itemize}
+\item 删点 $u$ 后，满足 $low_v\ge dfn_u$ 的 DFS 儿子 $v$ 各产生一块；非根还要计父侧。若原图有 $c$ 个连通块，全图剩 $c-1+\texttt{pieces[u]}$ 块，孤立点的 \texttt{pieces} 为 0。
+\item 若要统计删点后失联的原本互通的无序点对，设剩余各块大小为 $s_i$，答案是 $\sum_{i<j}s_i s_j$，不计被删点。若题目按有序对或计入被删点，应再按题意换算。
+\item 删去桥后，两侧按 DFS 子树区间划分。先比较原连通块，再对桥的较深端比较两个端点是否同在其子树内。
+\item 若需输出点双里的原边：树边 $(u,v)$ 在 $low_v\ge dfn_u$ 时开启新块，否则沿用 $u$ 的入边所在块。返祖边与较深端的入边属于同一块。桥是单边块，孤立点没有边；自环的输出约定由题目决定。
+\end{itemize}
+
+\subsection{删点删边影响与连通性}
+\noindent\textbf{依赖：}依赖原边编号版；已经 \texttt{get\_bridge(n)}。\par
+\noindent\textbf{调用：}链 $1-2-3$ 上删点 2 后全图两块，失联无序点对数为 1；删边 1 后端点 1、3 不连通。
+\begin{Code}
+vector<long long> cut_pairs;
+void build_impact(int n){
+    cut_pairs.assign(n+1,0);
+    vector<long long> sum(n+1);
+    for(int v=1;v<=n;v++){
+        int u=fa[v];
+        if(!u||low[v]<dfn[u]) continue;
+        long long sz=out[v]-dfn[v]+1;
+        cut_pairs[u]+=sum[u]*sz;
+        sum[u]+=sz;
+    }
+    for(int u=1;u<=n;u++){
+        long long sz=out[rt[u]]-dfn[rt[u]]+1;
+        cut_pairs[u]+=sum[u]*(sz-1-sum[u]);
+    }
+}
+int cc_without_vertex(int u){return cc-1+pieces[u];}
+int cc_without_edge(int id){return cc+bdg[id];}
+bool in_subtree(int x,int v){
+    return dfn[v]<=dfn[x]&&dfn[x]<=out[v];
+}
+bool connected_without_edge(int u,int v,int id){
+    if(rt[u]!=rt[v]) return false;
+    if(!bdg[id]) return true;
+    int x=pe[U[id]]==id?U[id]:V[id];
+    return in_subtree(u,x)==in_subtree(v,x);
+}
+\end{Code}
+
+\subsection{点双按原边编号输出}
+\noindent\textbf{依赖：}依赖原边编号版；边编号连续为 $1\ldots m$。\par
+\noindent\textbf{调用：}\texttt{build\_edge\_blocks(n,m)} 后遍历 \texttt{blocks[1..]}；需要单列自环时传 \texttt{true}。两条平行边落在同一块。
+\begin{Code}
+vector<int> eb; // eb[id]：第 id 条边所属的点双，0 表示忽略的自环
+vector<vector<int>> blocks; // 每块存原边编号
+void build_edge_blocks(int n,int m,bool keep_loop=false){
+    eb.assign(m+1,0);blocks.assign(1,{});
+    for(int i=1;i<=n;i++){
+        int v=ord[i],u=fa[v];
+        if(!u) continue;
+        if(low[v]>=dfn[u]){
+            eb[pe[v]]=blocks.size();
+            blocks.push_back({});
+        }else eb[pe[v]]=eb[pe[u]];
+    }
+    for(int id=1;id<=m;id++){
+        int u=U[id],v=V[id];
+        if(u==v){
+            if(keep_loop){
+                eb[id]=blocks.size();
+                blocks.push_back({id});
+            }
+            continue;
+        }
+        if(dfn[u]>dfn[v]) swap(u,v);
+        eb[id]=eb[pe[v]];
+        blocks[eb[id]].push_back(id);
+    }
+}
+\end{Code}
+\section{桥森林补边与结构树查询}
+
+\begin{itemize}
+\item 连通图的桥树有 $L$ 个叶子，最少补 $\lceil L/2\rceil$ 条边。按 DFS 序收叶子，奇数时把首叶补到末尾，再将前后两半配对。任一桥把叶序切成连续区间，配对会跨过这个割。
+\item 原图不连通、允许跨分量与平行边时，非平凡桥树贡献叶数，单点桥树贡献 2。先将各树用两端口串接，再对剩下的叶子配对，恰好用总端口数向上取半的边数。
+\item 桥森林先用 \texttt{tr[0..tot]} 构造邻接表向量，再调用 \texttt{init\_forest}。此时 \texttt{tree\_dist(bel[u],bel[v])} 即两原点必经桥数。圆方森林中圆点为原点，给割点权 1，其他点权 0，路径点权和给出必经割点数。按题意扣除端点，若两端相同只扣一次。
+\item 删除第三个原点 $x$ 后，原本连通的 $u,v$ 被分开当且仅当 $x$ 落在圆方森林的 $u,v$ 路径上。跨原连通块时先判无路径。
+\end{itemize}
+
+\subsection{桥森林最少补边方案}
+\noindent\textbf{依赖：}依赖原边编号桥及边双模板；已构造桥森林。允许平行边和跨原连通块加边。\par
+\noindent\textbf{调用：}\texttt{augment\_2ecc()} 返回原点端点对。两个孤立点会补两条平行边。
+\begin{Code}
+// 允许跨分量加边与重边，返回新增边的原点端点
+vector<pair<int,int>> augment_2ecc(){
+    vector<pair<int,int>> ans;
+    if(tot<=1) return ans;
+    vector<vector<int>> t(tot+1);
+    vector<char> vis(tot+1);
+    int last=0;
+    for(int i=1;i<=tot;i++) t[i]=tr[i];
+    for(int s=1;s<=tot;s++) if(!vis[s]){
+        int a=0,b=0;
+        vector<int> st{s};vis[s]=1;
+        while(!st.empty()){
+            int u=st.back();st.pop_back();
+            if(tr[u].size()<=1){
+                if(!a) a=u;
+                b=u;
+            }
+            for(int v:tr[u]) if(!vis[v]){
+                vis[v]=1;st.push_back(v);
+            }
+        }
+        if(last){
+            ans.push_back({dcc[last][0],dcc[a][0]});
+            t[last].push_back(a);t[a].push_back(last);
+        }
+        last=b;
+    }
+    vector<int> leaf;
+    vector<pair<int,int>> st{{1,0}};
+    while(!st.empty()){
+        auto [u,f]=st.back();st.pop_back();
+        if(t[u].size()==1) leaf.push_back(u);
+        for(int v:t[u]) if(v!=f) st.push_back({v,u});
+    }
+    int l=leaf.size(),k=(l+1)/2;
+    for(int i=0;i<k;i++)
+        ans.push_back({dcc[leaf[i]][0],dcc[leaf[(i+k)%l]][0]});
+    return ans;
+}
+\end{Code}
+
+\subsection{森林 LCA 与桥树圆方树查询}
+\noindent\textbf{依赖：}输入为 1 下标森林邻接表，编号上界取邻接表大小减 1；点权前缀和用 64 位。\par
+\noindent\textbf{调用：}桥树距离传边双编号；圆方森林删点传原点编号。跨树 LCA 返回 0、距离返回 $-1$，点权和仅对同树查询。
+\begin{Code}
+vector<vector<int>> up;
+vector<int> td,trt;
+vector<long long> pre,tw;
+void init_forest(const vector<vector<int>>&t,vector<long long> w={}){
+    int n=(int)t.size()-1,lg=1;
+    while((1LL<<lg)<=n) ++lg;
+    up.assign(lg,vector<int>(n+1));
+    td.assign(n+1,0);trt.assign(n+1,0);
+    pre.assign(n+1,0);
+    if(w.empty()) w.assign(n+1,0);
+    tw=move(w);
+    for(int s=1;s<=n;s++) if(!trt[s]){
+        vector<int> st{s};
+        trt[s]=s;pre[s]=tw[s];
+        while(!st.empty()){
+            int u=st.back();st.pop_back();
+            for(int v:t[u]) if(!trt[v]){
+                trt[v]=s;up[0][v]=u;td[v]=td[u]+1;
+                pre[v]=pre[u]+tw[v];
+                st.push_back(v);
+            }
+        }
+    }
+    for(int j=1;j<lg;j++) for(int i=1;i<=n;i++)
+        up[j][i]=up[j-1][up[j-1][i]];
+}
+int tree_lca(int u,int v){
+    if(trt[u]!=trt[v]) return 0;
+    if(td[u]<td[v]) swap(u,v);
+    int d=td[u]-td[v];
+    for(int j=0;d;j++,d>>=1) if(d&1) u=up[j][u];
+    if(u==v) return u;
+    for(int j=(int)up.size()-1;j>=0;j--)
+        if(up[j][u]!=up[j][v]) u=up[j][u],v=up[j][v];
+    return up[0][u];
+}
+int tree_dist(int u,int v){
+    int p=tree_lca(u,v);
+    return p?td[u]+td[v]-2*td[p]:-1;
+}
+long long tree_sum(int u,int v){
+    int p=tree_lca(u,v);assert(p);
+    return pre[u]+pre[v]-2*pre[p]+tw[p];
+}
+bool on_tree_path(int x,int u,int v){
+    int d=tree_dist(u,v);
+    if(d<0||trt[x]!=trt[u]) return false;
+    return tree_dist(u,x)+tree_dist(x,v)==d;
+}
+// 圆方森林：u,v,x 均为原点
+bool connected_without_vertex(int u,int v,int x){
+    if(u==x||v==x||trt[u]!=trt[v]) return false;
+    return !on_tree_path(x,u,v);
+}
+\end{Code}
+\section{离线 LCA 与只加边维护桥}
+
+\begin{itemize}
+\item 离线 LCA 先挂上所有询问。DFS 完成一个子树后将它与父点并查集合并，记录合并后集合当前对应的祖先。另一端已经退出且同树时读取 \texttt{anc[find(v)]}。每棵树按题设选根；跨树无 LCA。
+\item 只加边时维护连通块并查集、边双并查集和桥森林。跨连通块加边会新增一座桥，小树换根后挂到大树；同连通块但跨边双加边时，桥森林路径成环，沿路径合并边双并扣除桥。
+\item 增量模板直接给桥总数、两点连通性和同边双判断。仅删边且可离线时，可按逆序恢复被删的原边。任意交错加删边需要其他方法。
+\item 有向强桥、强割点与无向删边删点的判据不同，常需支配树。使用本节无向模板前先核对图的方向。
+\end{itemize}
+
+\subsection{离线 Tarjan LCA（森林）}
+\noindent\textbf{依赖：}1 下标森林和全部查询；\texttt{roots} 可指定各树的根，未指定的树按顶点编号选根。\par
+\noindent\textbf{调用：}链 $1-2-3$ 以 1 为根时，查询 $(2,3)$ 得 2；跨树得 0。以 3 为根时传 \texttt{\{3\}}。
+\begin{Code}
+vector<int> tarjan_lca(const vector<vector<int>>&e,
+                       const vector<pair<int,int>>&qs,
+                       const vector<int>& roots={1}){
+    int n=(int)e.size()-1;
+    vector<vector<pair<int,int>>> q(n+1);
+    vector<int> fa(n+1),sz(n+1,1),anc(n+1),rt(n+1);
+    vector<int> ans(qs.size());
+    vector<char> done(n+1);
+    for(int i=0;i<(int)qs.size();i++){
+        auto [u,v]=qs[i];
+        q[u].push_back({v,i});q[v].push_back({u,i});
+    }
+    auto find=[&](int x){
+        while(fa[x]!=x) x=fa[x]=fa[fa[x]];
+        return x;
+    };
+    auto dfs=[&](int s){
+        vector<pair<int,int>> st;
+        auto push=[&](int u){
+            rt[u]=s;fa[u]=anc[u]=u;st.push_back({u,0});
+        };
+        push(s);
+        while(!st.empty()){
+            auto &[x,i]=st.back();
+            if(i<(int)e[x].size()){
+                int v=e[x][i++];
+                if(!rt[v]) push(v);
+                continue;
+            }
+            int u=x;
+            done[u]=1;
+            for(auto [v,id]:q[u]) if(done[v]&&rt[v]==s)
+                ans[id]=anc[find(v)];
+            st.pop_back();
+            if(st.empty()) continue;
+            int p=st.back().first,a=find(p),b=find(u);
+            if(sz[a]<sz[b]) swap(a,b);
+            fa[b]=a;sz[a]+=sz[b];anc[a]=p;
+        }
+    };
+    for(int s:roots) if(1<=s&&s<=n&&!rt[s]) dfs(s);
+    for(int i=1;i<=n;i++) if(!rt[i]) dfs(i);
+    return ans;
+}
+\end{Code}
+
+\subsection{只加边维护桥数与边双}
+\noindent\textbf{依赖：}无向图，1 下标，从空图开始，只加边；支持重边和自环。\par
+\noindent\textbf{调用：}\texttt{init\_online(n)} 后逐次 \texttt{add\_online(u,v)}。两点加两条平行边，桥数依次是 1、0。
+\begin{Code}
+vector<int> ec,ccf,cs,pa;
+vector<long long> vis;
+int bridges;
+long long stamp;
+void init_online(int n){
+    ec.resize(n+1);ccf.resize(n+1);
+    iota(ec.begin(),ec.end(),0);iota(ccf.begin(),ccf.end(),0);
+    cs.assign(n+1,1);pa.assign(n+1,0);vis.assign(n+1,0);
+    bridges=stamp=0;
+}
+int find_ec(int x){
+    while(ec[x]!=x) x=ec[x]=ec[ec[x]];
+    return x;
+}
+int find_cc(int x){
+    x=find_ec(x);
+    int r=x;
+    while(ccf[r]!=r) r=find_ec(ccf[r]);
+    while(x!=r){
+        int y=find_ec(ccf[x]);ccf[x]=r;x=y;
+    }
+    return r;
+}
+void reroot(int u){
+    int root=u,last=0;
+    while(u){
+        int p=find_ec(pa[u]);
+        pa[u]=last;ccf[u]=root;
+        last=u;u=p;
+    }
+    cs[root]=cs[last];
+}
+void merge_path(int u,int v){
+    ++stamp;
+    vector<int> a,b;
+    int p=0;
+    while(!p){
+        if(u){
+            u=find_ec(u);a.push_back(u);
+            if(vis[u]==stamp){p=u;break;}
+            vis[u]=stamp;u=pa[u];
+        }
+        swap(u,v);swap(a,b);
+    }
+    for(auto path:{&a,&b}) for(int x:*path){
+        if(x==p) break;
+        ec[x]=p;--bridges;
+    }
+}
+void add_online(int u,int v){
+    u=find_ec(u);v=find_ec(v);
+    if(u==v) return;
+    int a=find_cc(u),b=find_cc(v);
+    if(a==b){merge_path(u,v);return;}
+    ++bridges;
+    if(cs[a]>cs[b]) swap(u,v),swap(a,b);
+    reroot(u);
+    pa[u]=v;ccf[u]=v;cs[b]+=cs[u];
+}
+\end{Code}
+
+\section{接口速查}
+\begin{center}
+\begin{tabular}{@{}>{\ttfamily}p{.43\linewidth}p{.52\linewidth}@{}}
+\toprule
+get\_scc(n)&有向图 SCC；结果 \texttt{bel[u],dcc[i],tot}\\
+build\_dag()&依赖保存的原有向边 \texttt{eg}，生成缩点图 \texttt{g}\\
+solve\_2sat(n,ans)&求是否有解，返回一组可行赋值\\
+get\_bridge(n)&无向图桥；结果 \texttt{bdg[id]}\\
+get\_edcc(n)&已求桥后染边双；结果 \texttt{bel[u],dcc[i],tot}\\
+build\_tree(m)&原边编号版桥树；结果 \texttt{tr,deg}\\
+get\_cut(n)&无向图割点；结果 \texttt{cut[u]}\\
+get\_vdcc(n)&无向图点双；结果 \texttt{dcc[i],cut[u],tot}\\
+dag\_degree()&缩点图入度、出度；可查最少增边条数及唯一汇\\
+augment\_scc()&构造强连通最少增边方案，返回原点端点\\
+build\_impact(n)&删点失联点对；另可查删点删边后的块数和连通性\\
+build\_edge\_blocks(n,m)&按原边编号列出各点双的边\\
+augment\_2ecc()&桥森林最少补边方案；允许平行边\\
+init\_forest(t,w)&森林倍增、距离、路径和及圆方森林删点查询\\
+tarjan\_lca(t,qs)&离线森林 LCA，结果与询问顺序相同\\
+add\_online(u,v)&只加边时更新桥总数、连通块和边双\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{最短调用片段}
+\tagx{SCC / 缩点}
+\begin{Code}
+cin>>n>>m;
+init_scc(n);
+while(m--){
+    int u,v;cin>>u>>v;
+    e[u].push_back(v);eg.push_back({u,v});
+}
+get_scc(n);build_dag();
+\end{Code}
+
+\tagx{桥 / 边双 / 桥树（原边编号版）}
+\begin{Code}
+cin>>n>>m;
+init_bridge(n,m);init_edcc(n);
+for(int i=1,u,v;i<=m;i++){
+    cin>>u>>v;add_edge(i,u,v);
+}
+get_bridge(n);get_edcc(n);build_tree(m);
+for(int i=1;i<=m;i++) if(bdg[i]) cout<<i<<endl;
+\end{Code}
+
+\tagx{割点}
+\begin{Code}
+cin>>n>>m;
+for(int i=1,u,v;i<=m;i++){
+    cin>>u>>v;
+    e[u].push_back({v,i});e[v].push_back({u,i});
+}
+get_cut(n);
+for(int i=1;i<=n;i++) if(cut[i]) cout<<i<<' ';
+\end{Code}
+
+\tagx{点双 / 圆方树}
+\begin{Code}
+cin>>n>>m;
+init_vdcc(n);
+for(int i=1,u,v;i<=m;i++){
+    cin>>u>>v;
+    e[u].push_back({v,i});e[v].push_back({u,i});
+}
+get_vdcc(n);
+auto tr=build_tree(n);
+for(int i=1;i<=tot;i++){
+    cout<<dcc[i].size();
+    for(auto u:dcc[i]) cout<<' '<<u;
+    cout<<endl;
+}
+\end{Code}
+
+\section{赛时检查清单}
+\begin{enumerate}
+\item 图是否有向？有向 SCC 与无向 low-link 的回边更新规则不同。
+\item 图是否可能不连通？所有入口都要枚举未访问点。
+\item 是否有重边？无向图传父边编号，不能只传父点。
+\item 判桥用 $>$，判割点/扎点双用 $\ge$。
+\item 根节点是否单判？割点看 DFS 儿子数；孤立点要放进点双。
+\item 使用正反边编号时，两方向是否连续加入，首编号是否保证异或 $1$ 得到反边？
+\item 缩点边是否需要去重？只做 max DP 常可不去重；算入度、计数时通常应去重。
+\item 多测时在建图前调用对应 \texttt{init} 接口；递归备选段的全局数据按使用范围清空。
+\item 点号、边号和 SCC 编号是否都落在数组范围内？圆方森林最多使用 $n+\texttt{tot}$ 个编号。
+\item 链图可能很深。优先抄显式栈主版，调用森林算法时也使用迭代预处理。
+\end{enumerate}
+
+\section{三组手测}
+\begin{itemize}
+\item 链 $1-2-3$：两条边都是桥，点 $2$ 是割点；边双为三个单点，点双为 $\{1,2\},\{2,3\}$。
+\item 三角形 $1-2-3-1$：无桥、无割点；一个边双、一个点双。
+\item 两个三角形只共享点 $3$：无桥，$3$ 是割点；一个边双，两个点双；圆方树为“方点--3--方点”。
+\end{itemize}
+\end{document}

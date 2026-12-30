@@ -1,0 +1,1662 @@
+% !TeX program = xelatex
+% 编码：UTF-8。编译两次；若提示标签变化，再编译一次：
+% xelatex contest_statement_dictionary.tex
+% xelatex contest_statement_dictionary.tex
+% 完全离线、单文件；需要本地 TeX Live / MiKTeX 中的 ctex 与常用宏包。
+% 使用 TeX 发行版提供的 Fandol 字体，不依赖外部图片或联网字体。
+\documentclass[UTF8,fontset=fandol,zihao=5,a4paper]{ctexart}
+\usepackage[a4paper,left=14mm,right=14mm,top=16mm,bottom=16mm,headheight=13pt,headsep=4mm,footskip=8mm]{geometry}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{multicol}
+\usepackage{fancyhdr}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={竞赛题面离线速查词典},pdfauthor={Lotus},pdfsubject={易误读词与竞赛专业术语}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\setlength{\LTleft}{0pt}
+\setlength{\LTright}{\fill}
+\setlength{\LTpre}{5pt}
+\setlength{\LTpost}{5pt}
+\setlength{\tabcolsep}{0pt}
+\renewcommand{\arraystretch}{1.12}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small 竞赛题面离线速查词典}
+\fancyhead[R]{\small A--Z}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+% 两列均用 l，词条不会在单元格内自动折行；每个词条占一行。
+\newcommand{\entry}[2]{\textbf{#1} & #2\\}
+% 锚点放在对应前缀的第一个词条上，页码由 LaTeX 自动维护。
+\newcommand{\prefixentry}[3]{%
+  \phantomsection\label{dict:#1}\textbf{#2} & #3\\
+}
+\newcommand{\indexletter}[1]{%
+  \par\addvspace{6pt}\noindent{\large\bfseries #1}\par\nobreak
+}
+\newcommand{\prefixindex}[1]{%
+  \noindent\hyperref[dict:#1]{\texttt{#1}\dotfill\pageref*{dict:#1}}\par
+}
+\newcommand{\lettergroup}[1]{%
+  \multicolumn{2}{@{}l}{\rule{0pt}{19pt}\large\bfseries #1}\\*[2pt]
+}
+\begin{document}
+% 封面不显示页码；目录起从第 1 页连续编号。
+% 关闭封面的自动页锚点，避免与后面的第 1 页发生重名。
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+\vspace*{24mm}
+{\large\sffamily PROGRAMMING CONTEST\par}
+\vspace{4mm}
+{\small\sffamily OFFLINE REFERENCE DICTIONARY\par}
+\vspace{18mm}
+\rule{0.82\textwidth}{0.8pt}\par
+\vspace{9mm}
+{\fontsize{30}{42}\selectfont\bfseries 竞赛题面\par}
+\vspace{3mm}
+{\fontsize{30}{42}\selectfont\bfseries 离线速查词典\par}
+\vspace{9mm}
+\rule{0.82\textwidth}{0.8pt}\par
+\vspace{10mm}
+{\large 易误读词\quad 逻辑约束\quad 算法与数学术语\par}
+\vspace{6mm}
+{\normalsize A--Z 字母序\quad 三字母定位目录\par}
+\vfill
+{\large 作者\par}
+\vspace{4mm}
+{\fontsize{22}{28}\selectfont\bfseries Lotus\par}
+\vspace*{20mm}
+\end{titlepage}
+\pagenumbering{arabic}
+\hypersetup{pageanchor=true}
+\begin{center}
+  {\LARGE\bfseries 竞赛题面离线速查词典}\\[5pt]
+  {\small 易误读词、逻辑约束与算法／数学术语}
+\end{center}
+
+{\small
+共 1006 个词条；排序与三字母索引均忽略大小写、空格、连字符及标点。\\
+格式：\textbf{单词或术语}\quad 词性缩写．中文含义（优先列出竞赛语境）。\\
+词性：n. 名词；v. 动词；adj. 形容词；adv. 副词；prep. 介词；conj. 连词；
+det. 限定词；pron. 代词。斜线表示兼具多种词性。\\
+短语按整体用法标注词性；题面明确定义始终优先，尤其注意端点、空集、相等和重复。\\
+已对照主板、进阶算法板和网络流板补查术语；算法缩写也可直接查找。
+}
+
+
+\pdfbookmark[0]{前三字母目录}{prefix-index}
+\begin{center}
+  {\Large\bfseries 前三字母目录}
+\end{center}
+{\small
+左侧为英文前三个字母，右侧为该组第一个词条的页码；点击任一目录项可直接跳转。\\
+例：substring 查 \texttt{sub}，maximum flow 查 \texttt{max}；
+\texttt{DP} 不足三个字母，查 \texttt{dp}。\\
+同组词条可能跨页；请从所标页开始向后查找。所有页码均为文档页脚的连续页码。
+}
+\begingroup
+\fontsize{9}{11}\selectfont
+\setlength{\parskip}{0pt}
+\setlength{\columnsep}{8mm}
+\setlength{\multicolsep}{4pt}
+\begin{multicols}{4}
+\indexletter{A}
+\prefixindex{abb}
+\prefixindex{abs}
+\prefixindex{acc}
+\prefixindex{acy}
+\prefixindex{add}
+\prefixindex{adj}
+\prefixindex{adm}
+\prefixindex{aff}
+\prefixindex{agg}
+\prefixindex{aho}
+\prefixindex{alg}
+\prefixindex{ali}
+\prefixindex{all}
+\prefixindex{alp}
+\prefixindex{alt}
+\prefixindex{amb}
+\prefixindex{amo}
+\prefixindex{anc}
+\prefixindex{ang}
+\prefixindex{ann}
+\prefixindex{ant}
+\prefixindex{any}
+\prefixindex{app}
+\prefixindex{arb}
+\prefixindex{arc}
+\prefixindex{are}
+\prefixindex{arg}
+\prefixindex{ari}
+\prefixindex{arr}
+\prefixindex{art}
+\prefixindex{asc}
+\prefixindex{ass}
+\prefixindex{atl}
+\prefixindex{atm}
+\prefixindex{att}
+\prefixindex{aug}
+\prefixindex{aut}
+\prefixindex{ava}
+\prefixindex{ave}
+\prefixindex{axi}
+\indexletter{B}
+\prefixindex{bac}
+\prefixindex{bal}
+\prefixindex{bas}
+\prefixindex{bat}
+\prefixindex{bef}
+\prefixindex{bel}
+\prefixindex{ber}
+\prefixindex{bfs}
+\prefixindex{bic}
+\prefixindex{bij}
+\prefixindex{bin}
+\prefixindex{bip}
+\prefixindex{bis}
+\prefixindex{bit}
+\prefixindex{blo}
+\prefixindex{boo}
+\prefixindex{bor}
+\prefixindex{bot}
+\prefixindex{bou}
+\prefixindex{bra}
+\prefixindex{bre}
+\prefixindex{bri}
+\prefixindex{bro}
+\prefixindex{bru}
+\prefixindex{buf}
+\prefixindex{bur}
+\prefixindex{byt}
+\indexletter{C}
+\prefixindex{can}
+\prefixindex{cap}
+\prefixindex{car}
+\prefixindex{cas}
+\prefixindex{cat}
+\prefixindex{cay}
+\prefixindex{cei}
+\prefixindex{cel}
+\prefixindex{cen}
+\prefixindex{cha}
+\prefixindex{che}
+\prefixindex{chi}
+\prefixindex{cho}
+\prefixindex{chr}
+\prefixindex{cir}
+\prefixindex{cla}
+\prefixindex{cli}
+\prefixindex{clo}
+\prefixindex{coe}
+\prefixindex{coi}
+\prefixindex{col}
+\prefixindex{com}
+\prefixindex{con}
+\prefixindex{coo}
+\prefixindex{cop}
+\prefixindex{cor}
+\prefixindex{cos}
+\prefixindex{cou}
+\prefixindex{cov}
+\prefixindex{cro}
+\prefixindex{crt}
+\prefixindex{cub}
+\prefixindex{cum}
+\prefixindex{cut}
+\prefixindex{cyc}
+\indexletter{D}
+\prefixindex{dag}
+\prefixindex{dea}
+\prefixindex{dec}
+\prefixindex{ded}
+\prefixindex{def}
+\prefixindex{deg}
+\prefixindex{del}
+\prefixindex{dem}
+\prefixindex{den}
+\prefixindex{dep}
+\prefixindex{deq}
+\prefixindex{der}
+\prefixindex{des}
+\prefixindex{det}
+\prefixindex{dev}
+\prefixindex{dfs}
+\prefixindex{dia}
+\prefixindex{dif}
+\prefixindex{dig}
+\prefixindex{dij}
+\prefixindex{dim}
+\prefixindex{din}
+\prefixindex{dio}
+\prefixindex{dir}
+\prefixindex{dis}
+\prefixindex{div}
+\prefixindex{dom}
+\prefixindex{dot}
+\prefixindex{dou}
+\prefixindex{dp}
+\prefixindex{dsu}
+\prefixindex{dup}
+\prefixindex{dyc}
+\prefixindex{dyn}
+\indexletter{E}
+\prefixindex{eac}
+\prefixindex{ecc}
+\prefixindex{edg}
+\prefixindex{edi}
+\prefixindex{eig}
+\prefixindex{eit}
+\prefixindex{ele}
+\prefixindex{eli}
+\prefixindex{ell}
+\prefixindex{els}
+\prefixindex{emb}
+\prefixindex{emp}
+\prefixindex{enc}
+\prefixindex{end}
+\prefixindex{enq}
+\prefixindex{ens}
+\prefixindex{ent}
+\prefixindex{enu}
+\prefixindex{eps}
+\prefixindex{equ}
+\prefixindex{era}
+\prefixindex{euc}
+\prefixindex{eul}
+\prefixindex{eva}
+\prefixindex{eve}
+\prefixindex{exa}
+\prefixindex{exc}
+\prefixindex{exe}
+\prefixindex{exi}
+\prefixindex{exp}
+\prefixindex{ext}
+\indexletter{F}
+\prefixindex{fac}
+\prefixindex{fai}
+\prefixindex{fal}
+\prefixindex{fas}
+\prefixindex{fea}
+\prefixindex{fen}
+\prefixindex{few}
+\prefixindex{fft}
+\prefixindex{fin}
+\prefixindex{fir}
+\prefixindex{fit}
+\prefixindex{fix}
+\prefixindex{fli}
+\prefixindex{flo}
+\prefixindex{flu}
+\prefixindex{fol}
+\prefixindex{for}
+\prefixindex{fra}
+\prefixindex{fre}
+\prefixindex{ful}
+\prefixindex{fun}
+\indexletter{G}
+\prefixindex{gau}
+\prefixindex{gcd}
+\prefixindex{gen}
+\prefixindex{geo}
+\prefixindex{giv}
+\prefixindex{glo}
+\prefixindex{gra}
+\prefixindex{gre}
+\prefixindex{gri}
+\prefixindex{gru}
+\prefixindex{gua}
+\indexletter{H}
+\prefixindex{hal}
+\prefixindex{ham}
+\prefixindex{har}
+\prefixindex{has}
+\prefixindex{hea}
+\prefixindex{hei}
+\prefixindex{hen}
+\prefixindex{hex}
+\prefixindex{hit}
+\prefixindex{hop}
+\prefixindex{hor}
+\prefixindex{hyp}
+\indexletter{I}
+\prefixindex{ide}
+\prefixindex{iff}
+\prefixindex{ign}
+\prefixindex{imm}
+\prefixindex{imp}
+\prefixindex{inc}
+\prefixindex{ind}
+\prefixindex{ine}
+\prefixindex{inf}
+\prefixindex{ini}
+\prefixindex{inj}
+\prefixindex{ino}
+\prefixindex{inp}
+\prefixindex{ins}
+\prefixindex{int}
+\prefixindex{inv}
+\prefixindex{irr}
+\prefixindex{iso}
+\prefixindex{ite}
+\indexletter{J}
+\prefixindex{joi}
+\prefixindex{jos}
+\prefixindex{jum}
+\indexletter{K}
+\prefixindex{ker}
+\prefixindex{key}
+\prefixindex{kmp}
+\prefixindex{kna}
+\prefixindex{kni}
+\prefixindex{kru}
+\indexletter{L}
+\prefixindex{lab}
+\prefixindex{lag}
+\prefixindex{lap}
+\prefixindex{las}
+\prefixindex{lat}
+\prefixindex{lay}
+\prefixindex{laz}
+\prefixindex{lca}
+\prefixindex{lcm}
+\prefixindex{lcp}
+\prefixindex{lcs}
+\prefixindex{lea}
+\prefixindex{lef}
+\prefixindex{len}
+\prefixindex{les}
+\prefixindex{let}
+\prefixindex{lev}
+\prefixindex{lex}
+\prefixindex{lim}
+\prefixindex{lin}
+\prefixindex{lis}
+\prefixindex{lit}
+\prefixindex{loc}
+\prefixindex{log}
+\prefixindex{lon}
+\prefixindex{loo}
+\prefixindex{los}
+\prefixindex{low}
+\prefixindex{lyn}
+\indexletter{M}
+\prefixindex{mag}
+\prefixindex{mai}
+\prefixindex{maj}
+\prefixindex{man}
+\prefixindex{map}
+\prefixindex{mar}
+\prefixindex{mat}
+\prefixindex{max}
+\prefixindex{mea}
+\prefixindex{med}
+\prefixindex{mee}
+\prefixindex{mem}
+\prefixindex{mer}
+\prefixindex{mex}
+\prefixindex{mid}
+\prefixindex{min}
+\prefixindex{mir}
+\prefixindex{mis}
+\prefixindex{mob}
+\prefixindex{mod}
+\prefixindex{mom}
+\prefixindex{mon}
+\prefixindex{mov}
+\prefixindex{mst}
+\prefixindex{mul}
+\prefixindex{mut}
+\indexletter{N}
+\prefixindex{nam}
+\prefixindex{nec}
+\prefixindex{neg}
+\prefixindex{nei}
+\prefixindex{nes}
+\prefixindex{nim}
+\prefixindex{nod}
+\prefixindex{non}
+\prefixindex{nor}
+\prefixindex{not}
+\prefixindex{ntt}
+\prefixindex{num}
+\indexletter{O}
+\prefixindex{obl}
+\prefixindex{obs}
+\prefixindex{obt}
+\prefixindex{occ}
+\prefixindex{oct}
+\prefixindex{odd}
+\prefixindex{off}
+\prefixindex{omi}
+\prefixindex{onl}
+\prefixindex{ont}
+\prefixindex{ope}
+\prefixindex{opp}
+\prefixindex{opt}
+\prefixindex{orb}
+\prefixindex{ord}
+\prefixindex{ori}
+\prefixindex{ort}
+\prefixindex{oth}
+\prefixindex{out}
+\prefixindex{ove}
+\indexletter{P}
+\prefixindex{pai}
+\prefixindex{pal}
+\prefixindex{par}
+\prefixindex{pas}
+\prefixindex{pat}
+\prefixindex{pen}
+\prefixindex{per}
+\prefixindex{pic}
+\prefixindex{pig}
+\prefixindex{pil}
+\prefixindex{piv}
+\prefixindex{pla}
+\prefixindex{poi}
+\prefixindex{pol}
+\prefixindex{pop}
+\prefixindex{pos}
+\prefixindex{pot}
+\prefixindex{pow}
+\prefixindex{pre}
+\prefixindex{pri}
+\prefixindex{pro}
+\prefixindex{pru}
+\prefixindex{pus}
+\indexletter{Q}
+\prefixindex{qua}
+\prefixindex{que}
+\prefixindex{quo}
+\indexletter{R}
+\prefixindex{rad}
+\prefixindex{ran}
+\prefixindex{rat}
+\prefixindex{ray}
+\prefixindex{rea}
+\prefixindex{rec}
+\prefixindex{red}
+\prefixindex{ref}
+\prefixindex{reg}
+\prefixindex{rej}
+\prefixindex{rel}
+\prefixindex{rem}
+\prefixindex{reo}
+\prefixindex{rep}
+\prefixindex{req}
+\prefixindex{rer}
+\prefixindex{res}
+\prefixindex{ret}
+\prefixindex{rev}
+\prefixindex{rig}
+\prefixindex{rmq}
+\prefixindex{rol}
+\prefixindex{roo}
+\prefixindex{rot}
+\prefixindex{rou}
+\prefixindex{row}
+\prefixindex{rul}
+\indexletter{S}
+\prefixindex{sam}
+\prefixindex{sat}
+\prefixindex{sca}
+\prefixindex{scc}
+\prefixindex{sch}
+\prefixindex{sco}
+\prefixindex{seg}
+\prefixindex{sel}
+\prefixindex{sep}
+\prefixindex{seq}
+\prefixindex{ser}
+\prefixindex{set}
+\prefixindex{sev}
+\prefixindex{sha}
+\prefixindex{shi}
+\prefixindex{sho}
+\prefixindex{shu}
+\prefixindex{sid}
+\prefixindex{sie}
+\prefixindex{sig}
+\prefixindex{sim}
+\prefixindex{sin}
+\prefixindex{siz}
+\prefixindex{ski}
+\prefixindex{sli}
+\prefixindex{slo}
+\prefixindex{sol}
+\prefixindex{sor}
+\prefixindex{sou}
+\prefixindex{spa}
+\prefixindex{spe}
+\prefixindex{sph}
+\prefixindex{spl}
+\prefixindex{squ}
+\prefixindex{sta}
+\prefixindex{ste}
+\prefixindex{sti}
+\prefixindex{sto}
+\prefixindex{str}
+\prefixindex{sub}
+\prefixindex{suc}
+\prefixindex{suf}
+\prefixindex{sum}
+\prefixindex{sup}
+\prefixindex{sur}
+\prefixindex{swa}
+\prefixindex{swe}
+\prefixindex{sym}
+\indexletter{T}
+\prefixindex{tan}
+\prefixindex{tar}
+\prefixindex{tay}
+\prefixindex{ter}
+\prefixindex{tes}
+\prefixindex{the}
+\prefixindex{thr}
+\prefixindex{tie}
+\prefixindex{til}
+\prefixindex{tim}
+\prefixindex{tog}
+\prefixindex{tok}
+\prefixindex{top}
+\prefixindex{tot}
+\prefixindex{tra}
+\prefixindex{tre}
+\prefixindex{tri}
+\prefixindex{tru}
+\prefixindex{tup}
+\prefixindex{tur}
+\prefixindex{twi}
+\prefixindex{typ}
+\indexletter{U}
+\prefixindex{unb}
+\prefixindex{und}
+\prefixindex{uni}
+\prefixindex{unl}
+\prefixindex{uno}
+\prefixindex{unr}
+\prefixindex{uns}
+\prefixindex{unt}
+\prefixindex{upd}
+\prefixindex{upp}
+\indexletter{V}
+\prefixindex{val}
+\prefixindex{var}
+\prefixindex{vec}
+\prefixindex{ver}
+\prefixindex{via}
+\prefixindex{vis}
+\prefixindex{vol}
+\indexletter{W}
+\prefixindex{wal}
+\prefixindex{wei}
+\prefixindex{whe}
+\prefixindex{whi}
+\prefixindex{who}
+\prefixindex{wid}
+\prefixindex{wil}
+\prefixindex{win}
+\prefixindex{wit}
+\prefixindex{wra}
+\indexletter{X}
+\prefixindex{xor}
+\indexletter{Y}
+\prefixindex{yie}
+\indexletter{Z}
+\prefixindex{zer}
+\prefixindex{zfu}
+\end{multicols}
+\endgroup
+\clearpage
+\pdfbookmark[0]{词典正文}{dictionary}
+\begin{center}
+  {\Large\bfseries 词典正文}
+\end{center}
+\fontsize{9}{11.5}\selectfont
+\begin{longtable}{@{}l@{\hspace{5mm}}l@{}}
+\textbf{单词／术语} & \textbf{含义（词性与词意）}\\[3pt]
+\hline
+\endfirsthead
+\textbf{单词／术语} & \textbf{含义（词性与词意）}\\[3pt]
+\hline
+\endhead
+\endfoot
+\endlastfoot
+\lettergroup{A}
+\prefixentry{abb}{abbreviation}{n. 缩写；缩略语}
+\prefixentry{abs}{absolute}{adj. 绝对的；absolute value：绝对值}
+\entry{absorb}{v. 吸收；并入}
+\entry{absorbing state}{n. 吸收态；进入后不再离开的状态}
+\entry{abstract}{adj. 抽象的；n. 摘要}
+\prefixentry{acc}{accept}{v. 接受；判定为通过}
+\entry{accessible}{adj. 可访问的；可到达的}
+\entry{accumulate}{v. 累加；积累}
+\entry{accuracy}{n. 准确度；精度}
+\prefixentry{acy}{acyclic}{adj. 无环的}
+\prefixentry{add}{addend}{n. 加数}
+\prefixentry{adj}{adjacency list}{n. 邻接表}
+\entry{adjacency matrix}{n. 邻接矩阵}
+\entry{adjacent}{adj. 相邻的；图中通常指有边直接相连}
+\entry{adjoin}{v. 添加；邻接}
+\prefixentry{adm}{admissible}{adj. 可接受的；满足规定条件的}
+\prefixentry{aff}{affine}{adj. 仿射的}
+\prefixentry{agg}{aggregate}{v. 汇总；n. 总量}
+\prefixentry{aho}{Aho-Corasick automaton}{n. AC 自动机；用于多模式串匹配}
+\prefixentry{alg}{algebraic}{adj. 代数的}
+\prefixentry{ali}{align}{v. 对齐；排列成行}
+\prefixentry{all}{allocate}{v. 分配（内存、资源等）}
+\prefixentry{alp}{alphabet}{n. 字母表；允许出现的字符集合}
+\entry{alphabetical}{adj. 按字母顺序的}
+\prefixentry{alt}{alternate}{v. 交替；adj. 交替的}
+\entry{alternative}{n. 可选方案；adj. 备选的}
+\prefixentry{amb}{ambiguity}{n. 歧义；不明确性}
+\prefixentry{amo}{among}{prep. 在多个对象之中}
+\entry{amortized}{adj. 均摊的；将总成本分摊到一串操作上}
+\prefixentry{anc}{ancestor}{n. 祖先节点；是否包含自身须看定义}
+\prefixentry{ang}{angle}{n. 角；角度}
+\entry{angular}{adj. 角的；与角度有关的}
+\prefixentry{ann}{annulus}{n. 圆环区域}
+\prefixentry{ant}{antichain}{n. 反链：偏序中任意两元素均不可比较的集合}
+\entry{anticlockwise}{adj./adv. 逆时针的／地}
+\entry{antiderivative}{n. 原函数；求导后得到给定函数}
+\entry{antipodal}{adj. 对径的；处于相对两端的}
+\prefixentry{any}{any}{det. 任意一个；在否定句中也可表示任何一个都不}
+\prefixentry{app}{append}{v. 追加到末尾}
+\entry{applicable}{adj. 适用的；可应用的}
+\entry{approximation}{n. 近似；近似值}
+\prefixentry{arb}{arbitrary}{adj. 任意的；不等于随机的}
+\entry{arborescence}{n. 树形图；边的朝向约定须看定义}
+\prefixentry{arc}{arc}{n. 弧；有向图中的弧}
+\prefixentry{are}{area}{n. 面积；区域}
+\prefixentry{arg}{argument}{n. 参数；论证；复数的辐角}
+\prefixentry{ari}{arithmetic}{adj. 算术的；arithmetic progression：等差数列}
+\entry{arithmetic progression}{n. 等差数列}
+\entry{arity}{n. 元数；操作或函数的参数个数}
+\prefixentry{arr}{array}{n. 数组}
+\prefixentry{art}{articulation point}{n. 割点；删除后使无向图连通分量增多的点}
+\prefixentry{asc}{ascending}{adj. 升序的；是否允许相等须看题面}
+\prefixentry{ass}{assert}{v. 断言；声明为真}
+\entry{assign}{v. 赋值；分配}
+\entry{assignment}{n. 赋值；分配方案}
+\entry{associate}{v. 关联；与某对象对应}
+\entry{associative}{adj. 满足结合律的}
+\entry{assume}{v. 假设；认为条件成立}
+\prefixentry{atl}{at least}{adv. 至少（含给定下界）}
+\prefixentry{atm}{at most}{adv. 至多（含给定上界）}
+\prefixentry{att}{attain}{v. 达到；取得（某个值）}
+\prefixentry{aug}{augment}{v. 增加；增广}
+\entry{augmenting path}{n. 增广路；可用于增加流量或匹配大小的路径}
+\prefixentry{aut}{automaton}{n. 自动机；复数为 automata}
+\prefixentry{ava}{available}{adj. 可用的；尚未被占用的}
+\prefixentry{ave}{average}{n./adj. 平均值／平均的}
+\prefixentry{axi}{axis}{n. 轴；坐标轴；复数为 axes}
+\entry{axis-aligned}{adj. 与坐标轴平行的}
+\lettergroup{B}
+\prefixentry{bac}{backtrack}{v. 回溯}
+\prefixentry{bal}{balanced}{adj. 平衡的；具体条件依题目定义}
+\entry{balanced parentheses}{n. 合法括号序列；括号能按嵌套关系完整匹配}
+\prefixentry{bas}{base}{n. 底数；进位制的基数；底边}
+\entry{basis}{n. 基；一组基向量；复数为 bases}
+\prefixentry{bat}{batch}{n. 批次；一批}
+\prefixentry{bef}{beforehand}{adv. 预先；事先}
+\prefixentry{bel}{Bellman-Ford algorithm}{n. 贝尔曼福特算法；处理带负权边的最短路}
+\entry{Bell number}{n. 贝尔数；将集合划分为若干非空块的方案数}
+\prefixentry{ber}{Bernoulli trial}{n. 伯努利试验；只有成功与失败两种结果}
+\prefixentry{bfs}{BFS}{n. 广度优先搜索（breadth-first search）}
+\prefixentry{bic}{biconnected component}{n. 双连通分量；须区分点双与边双}
+\prefixentry{bij}{bijection}{n. 双射：一一对应且覆盖整个陪域}
+\prefixentry{bin}{binary}{adj. 二进制的；二元的}
+\entry{binary exponentiation}{n. 二进制快速幂}
+\entry{binary indexed tree}{n. 树状数组；又称 Fenwick tree}
+\entry{binary search}{n. 二分查找}
+\entry{binary tree}{n. 二叉树}
+\entry{binomial coefficient}{n. 二项式系数；组合数}
+\entry{binomial distribution}{n. 二项分布；独立同概率试验中的成功次数分布}
+\entry{binomial inversion}{n. 二项式反演}
+\prefixentry{bip}{bipartite}{adj. 二分的；bipartite graph：二分图}
+\prefixentry{bis}{bisect}{v. 平分为两部分}
+\prefixentry{bit}{bit}{n. 位；二进制位}
+\entry{bitmask}{n. 位掩码；用若干二进制位表示集合或状态}
+\entry{bitset}{n. 位集；以二进制位存储布尔状态的结构}
+\entry{bitwise}{adj./adv. 按二进制位的／地}
+\prefixentry{blo}{block}{n. 块；v. 阻挡；具体图论含义须看定义}
+\entry{blocking flow}{n. 阻塞流；使层次图中每条源汇路径均有饱和边的流}
+\prefixentry{boo}{boolean}{adj. 布尔的；取真或假值的}
+\prefixentry{bor}{border}{n. 边界；字符串中通常指相等的真前缀和真后缀}
+\prefixentry{bot}{both}{det./pron. 两者都}
+\prefixentry{bou}{bound}{n. 界；界限；v. 限制}
+\entry{boundary}{n. 边界；边界线}
+\entry{bounded}{adj. 有界的}
+\prefixentry{bra}{bracket}{n. 括号}
+\entry{branch}{n. 分支；v. 分岔}
+\prefixentry{bre}{breadth-first search}{n. 广度优先搜索；按距离起点的层次扩展}
+\prefixentry{bri}{bridge}{n. 桥：删除后使无向图连通分量增多的边}
+\prefixentry{bro}{broadcast}{v. 广播；向所有对象发送}
+\prefixentry{bru}{brute force}{n. 暴力枚举；穷举法}
+\prefixentry{buf}{buffer}{n. 缓冲区}
+\prefixentry{bur}{Burnside's lemma}{n. 伯恩赛德引理；借助不动点计数求轨道数}
+\prefixentry{byt}{byte}{n. 字节}
+\lettergroup{C}
+\prefixentry{can}{canonical}{adj. 规范的；标准形式的}
+\prefixentry{cap}{capacity}{n. 容量；网络中边的容量}
+\prefixentry{car}{cardinality}{n. 集合的基数；有限集合的元素个数}
+\entry{carry}{n. 进位；v. 搬运；产生进位}
+\entry{Cartesian product}{n. 笛卡尔积}
+\entry{Cartesian tree}{n. 笛卡尔树；兼具中序顺序与堆序的二叉树}
+\prefixentry{cas}{case}{n. 情况；测试用例}
+\entry{case-sensitive}{adj. 区分大小写的}
+\prefixentry{cat}{Catalan number}{n. 卡特兰数；常用于合法括号、出栈序列等计数}
+\prefixentry{cay}{Cayley's formula}{n. 凯莱公式；计算完全图的生成树数量}
+\prefixentry{cei}{ceiling}{n. 向上取整；不小于原数的最小整数}
+\prefixentry{cel}{cell}{n. 单元格；格子}
+\prefixentry{cen}{center}{n. 中心；树的中心通常使最大距离最小}
+\entry{centroid}{n. 重心；树的重心按删除后的分量大小定义}
+\entry{centroid decomposition}{n. 点分治；按树的重心递归拆分}
+\prefixentry{cha}{chain}{n. 链；偏序中元素两两可比较的集合}
+\entry{character}{n. 字符；不一定仅指英文字母}
+\entry{characteristic polynomial}{n. 特征多项式}
+\prefixentry{che}{checksum}{n. 校验和}
+\entry{chessboard}{n. 棋盘}
+\prefixentry{chi}{child}{n. 子节点；复数为 children}
+\entry{Chinese remainder theorem}{n. 中国剩余定理；合并同余条件}
+\prefixentry{cho}{chord}{n. 弦；连接环上两个不相邻顶点的边}
+\prefixentry{chr}{chromatic}{adj. 染色的；chromatic number：染色数}
+\prefixentry{cir}{circle}{n. 圆；通常指圆周，区别于 disk}
+\entry{circuit}{n. 回路；电路；图论中的具体限制须看定义}
+\entry{circular}{adj. 环形的；首尾相接的}
+\entry{circulation}{n. 循环流；各点满足流量守恒的流}
+\entry{circumcenter}{n. 三角形外心}
+\entry{circumference}{n. 圆周长；圆周}
+\entry{circumscribed}{adj. 外接的}
+\prefixentry{cla}{claim}{n. 断言；主张；v. 声称}
+\entry{clamp}{v. 截断到给定范围内}
+\entry{clause}{n. 子句；逻辑公式中的一组文字析取}
+\prefixentry{cli}{clique}{n. 团：顶点两两相邻的集合}
+\prefixentry{clo}{clockwise}{adj./adv. 顺时针的／地}
+\entry{closed}{adj. 闭的；包含端点的；首尾相同的}
+\entry{closed form}{n. 闭式；不依赖逐项递推的表达式}
+\entry{closest}{adj. 最近的}
+\entry{closure}{n. 闭包}
+\prefixentry{coe}{coefficient}{n. 系数}
+\prefixentry{coi}{coincide}{v. 重合；一致}
+\prefixentry{col}{collinear}{adj. 共线的}
+\entry{collision}{n. 碰撞；哈希冲突}
+\entry{coloring}{n. 染色；为顶点或边分配颜色}
+\entry{column}{n. 列；竖向的一列}
+\prefixentry{com}{combination}{n. 组合；通常不计选取顺序}
+\entry{combinatorics}{n. 组合数学}
+\entry{comma-separated}{adj. 以逗号分隔的}
+\entry{common divisor}{n. 公约数}
+\entry{common multiple}{n. 公倍数}
+\entry{commutative}{adj. 满足交换律的}
+\entry{compare}{v. 比较}
+\entry{compatible}{adj. 相容的；兼容的}
+\entry{complement}{n. 补集；补图；补数；v. 补足}
+\entry{complete}{adj. 完全的；完整的；v. 完成}
+\entry{complex}{adj. 复杂的；复数的}
+\entry{complexity}{n. 复杂度}
+\entry{component}{n. 组成部分；图的连通分量}
+\entry{composite}{adj. 合成的；composite number：合数}
+\entry{composition}{n. 复合；整数的有序拆分}
+\entry{compress}{v. 压缩}
+\entry{compute}{v. 计算}
+\prefixentry{con}{concatenate}{v. 拼接；按顺序首尾连接}
+\entry{concave}{adj. 凹的}
+\entry{concentric}{adj. 同心的}
+\entry{condensation}{n. 缩点图；将强连通分量收缩后得到的有向无环图}
+\entry{condition}{n. 条件}
+\entry{conditional probability}{n. 条件概率}
+\entry{configuration}{n. 配置；一种排列或局面}
+\entry{congruent}{adj. 同余的；几何中指全等的}
+\entry{conjunction}{n. 合取；逻辑与}
+\entry{connect}{v. 连接}
+\entry{connected}{adj. 连通的}
+\entry{connected component}{n. 连通分量；极大的连通顶点集合}
+\entry{consecutive}{adj. 连续相接的；编号或数值接连的}
+\entry{consider}{v. 考虑；视作}
+\entry{consistent}{adj. 一致的；条件相容的；无矛盾的}
+\entry{consist of}{v. 由……组成}
+\entry{constant}{n. 常量；adj. 恒定的}
+\entry{constraint}{n. 约束；限制条件}
+\entry{construct}{v. 构造}
+\entry{contain}{v. 包含；容纳}
+\entry{contiguous}{adj. 连续的；中间不能跳过位置}
+\entry{continued fraction}{n. 连分数}
+\entry{continuous}{adj. 连续的；常用于函数或时间}
+\entry{contract}{v. 收缩；将边两端或一组点合并}
+\entry{contradiction}{n. 矛盾}
+\entry{contribution}{n. 贡献；对答案的增量}
+\entry{converge}{v. 收敛}
+\entry{convex}{adj. 凸的}
+\entry{convex hull}{n. 凸包}
+\entry{convex hull trick}{n. 凸包优化；常用于线性形式的动态规划转移}
+\entry{convolution}{n. 卷积}
+\prefixentry{coo}{coordinate}{n. 坐标}
+\entry{coordinate compression}{n. 离散化；将坐标映射到保序的紧凑编号}
+\prefixentry{cop}{coplanar}{adj. 共面的}
+\entry{coprime}{adj. 互质的；最大公约数为一}
+\entry{copy}{n. 副本；v. 复制}
+\prefixentry{cor}{correspond}{v. 对应}
+\entry{corresponding}{adj. 对应的；相应的}
+\prefixentry{cos}{cost}{n. 代价；费用}
+\prefixentry{cou}{count}{v. 计数；n. 个数}
+\entry{counterclockwise}{adj./adv. 逆时针的／地}
+\entry{coupon collector}{n. 集齐优惠券模型；反复抽样直到收集全种类}
+\prefixentry{cov}{covariance}{n. 协方差}
+\entry{cover}{v. 覆盖；n. 覆盖}
+\prefixentry{cro}{cross product}{n. 叉积；向量积}
+\prefixentry{crt}{CRT}{n. 中国剩余定理（Chinese remainder theorem）}
+\prefixentry{cub}{cube}{n. 立方体；三次方}
+\entry{cubic}{adj. 三次的；立方的}
+\prefixentry{cum}{cumulative}{adj. 累积的}
+\prefixentry{cut}{cut}{n. 割；切口；v. 切割}
+\entry{cut edge}{n. 割边；桥}
+\entry{cut vertex}{n. 割点；articulation point 的同义词}
+\prefixentry{cyc}{cycle}{n. 环；循环}
+\entry{cyclic}{adj. 循环的；成环的}
+\entry{cyclic group}{n. 循环群；可由一个元素生成的群}
+\lettergroup{D}
+\prefixentry{dag}{DAG}{n. 有向无环图（directed acyclic graph）}
+\prefixentry{dea}{deadline}{n. 截止时间}
+\prefixentry{dec}{decimal}{adj. 十进制的；n. 小数}
+\entry{decompose}{v. 分解}
+\entry{decrease}{v. 减少；下降}
+\entry{decreasing}{adj. 递减的；是否严格须看定义}
+\prefixentry{ded}{deduce}{v. 推导出}
+\prefixentry{def}{default}{n./adj. 默认值／默认的}
+\entry{deficit}{n. 缺额；不足量}
+\entry{definite integral}{n. 定积分}
+\prefixentry{deg}{degenerate}{adj. 退化的；如三角形面积为零}
+\entry{degree}{n. 度数；多项式次数；角度单位}
+\prefixentry{del}{delete}{v. 删除}
+\entry{delimiter}{n. 分隔符}
+\prefixentry{dem}{demand}{n. 需求；需求量}
+\prefixentry{den}{denominator}{n. 分母}
+\entry{dense}{adj. 稠密的}
+\entry{density}{n. 密度；概率密度或图的边密度等}
+\prefixentry{dep}{depend}{v. 依赖；取决于}
+\entry{depth}{n. 深度}
+\entry{depth-first search}{n. 深度优先搜索}
+\prefixentry{deq}{deque}{n. 双端队列}
+\prefixentry{der}{derangement}{n. 错排；每个元素均不在原位置的排列}
+\entry{derivative}{n. 导数}
+\entry{derive}{v. 推导；导出}
+\prefixentry{des}{descendant}{n. 后代节点；是否包含自身须看定义}
+\entry{descending}{adj. 降序的；是否允许相等须看题面}
+\entry{destination}{n. 终点；目的地}
+\prefixentry{det}{determinant}{n. 行列式}
+\entry{determine}{v. 确定；求出；判断}
+\entry{deterministic}{adj. 确定性的}
+\prefixentry{dev}{deviation}{n. 偏差}
+\prefixentry{dfs}{DFS}{n. 深度优先搜索（depth-first search）}
+\prefixentry{dia}{diagonal}{n. 对角线；adj. 对角的}
+\entry{diameter}{n. 直径；图中通常指最短路距离的最大值}
+\prefixentry{dif}{difference}{n. 差；差异；集合之差}
+\entry{difference array}{n. 差分数组}
+\prefixentry{dig}{digit}{n. 数字位；单个数码}
+\prefixentry{dij}{Dijkstra's algorithm}{n. 迪杰斯特拉算法；通常用于非负边权最短路}
+\prefixentry{dim}{dimension}{n. 维数；尺寸}
+\prefixentry{din}{Dinic's algorithm}{n. Dinic 最大流算法；按层次图进行增广}
+\prefixentry{dio}{Diophantine equation}{n. 丢番图方程；求整数解的方程}
+\prefixentry{dir}{directed}{adj. 有向的}
+\entry{directed acyclic graph}{n. 有向无环图}
+\entry{Dirichlet convolution}{n. 狄利克雷卷积；按约数关系定义的卷积}
+\prefixentry{dis}{discard}{v. 丢弃；舍去}
+\entry{disconnect}{v. 断开连接}
+\entry{discrete}{adj. 离散的}
+\entry{discrete logarithm}{n. 离散对数；求模意义下幂等式中的指数}
+\entry{disjoint}{adj. 不相交的；是否按点或边不交须看限定}
+\entry{disjoint set union}{n. 并查集；维护集合合并与所属关系}
+\entry{disjunction}{n. 析取；逻辑或}
+\entry{disk}{n. 圆盘；通常包括圆内部}
+\entry{distance}{n. 距离}
+\entry{distinct}{adj. 两两不同的；去重后的}
+\entry{distinguishable}{adj. 可区分的；具有可辨身份的}
+\entry{distribute}{v. 分配；分布}
+\entry{distribution}{n. 分布；分配}
+\prefixentry{div}{divide}{v. 除；划分；a divides b 表示 a 整除 b}
+\entry{divide and conquer}{n. 分治法；拆分子问题并合并结果}
+\entry{dividend}{n. 被除数}
+\entry{divisible}{adj. 可被整除的；a divisible by b 表示 b 整除 a}
+\entry{divisor}{n. 除数；约数}
+\prefixentry{dom}{domain}{n. 定义域；范围}
+\entry{dominate}{v. 支配；满足相应的优劣或覆盖关系}
+\entry{domino}{n. 多米诺骨牌；铺砖题中常指覆盖两个相邻格子的砖}
+\prefixentry{dot}{dot product}{n. 点积；内积}
+\prefixentry{dou}{double}{v. 加倍；adj. 两倍的；双精度的}
+\prefixentry{dp}{DP}{n. 动态规划（dynamic programming）}
+\prefixentry{dsu}{DSU}{n. 并查集（disjoint set union）}
+\prefixentry{dup}{duplicate}{n. 重复项；v. 复制；adj. 重复的}
+\prefixentry{dyc}{Dyck path}{n. 戴克路径；不越过基线且最终回到基线的升降路径}
+\prefixentry{dyn}{dynamic programming}{n. 动态规划}
+\lettergroup{E}
+\prefixentry{eac}{each}{det./pron. 每一个；强调逐个}
+\prefixentry{ecc}{eccentricity}{n. 离心率；图中一点到其他点的最大距离}
+\prefixentry{edg}{edge}{n. 边}
+\entry{edge cover}{n. 边覆盖；所选边的端点覆盖全部顶点}
+\entry{edge-disjoint}{adj. 边不相交的；不共用边，但可以共用顶点}
+\prefixentry{edi}{edit}{v. 编辑；修改}
+\prefixentry{eig}{eigenvalue}{n. 特征值}
+\entry{eigenvector}{n. 特征向量}
+\prefixentry{eit}{either}{det./pron. 两者中的任一个；or 连用时表示或}
+\prefixentry{ele}{element}{n. 元素}
+\prefixentry{eli}{eliminate}{v. 消除；淘汰}
+\prefixentry{ell}{ellipse}{n. 椭圆}
+\prefixentry{els}{elsewhere}{adv. 在其他位置}
+\prefixentry{emb}{embed}{v. 嵌入}
+\prefixentry{emp}{empty}{adj. 空的；不含任何元素的}
+\prefixentry{enc}{encode}{v. 编码}
+\entry{encounter}{v. 遇到}
+\prefixentry{end}{endpoint}{n. 端点}
+\prefixentry{enq}{enqueue}{v. 入队}
+\prefixentry{ens}{ensure}{v. 确保}
+\prefixentry{ent}{entire}{adj. 整个的；全部的}
+\entry{entry}{n. 条目；矩阵或数组中的一个元素}
+\prefixentry{enu}{enumerate}{v. 枚举}
+\prefixentry{eps}{epsilon}{n. 极小正量；程序中常用作浮点比较容差}
+\prefixentry{equ}{equal}{adj. 相等的}
+\entry{equation}{n. 方程；等式}
+\entry{equidistant}{adj. 等距的}
+\entry{equilateral}{adj. 等边的}
+\entry{equivalent}{adj. 等价的}
+\prefixentry{era}{erase}{v. 擦除；删除}
+\prefixentry{euc}{Euclidean}{adj. 欧几里得的；常指直线距离或辗转相除}
+\prefixentry{eul}{Eulerian trail}{n. 欧拉迹；每条边恰好经过一次的游走}
+\entry{Euler's totient function}{n. 欧拉函数；统计不超过给定正整数的正互质数}
+\entry{Euler tour}{n. 欧拉游历；树题中也可指 DFS 记录的访问序列}
+\prefixentry{eva}{evaluate}{v. 求值；计算表达式的值}
+\prefixentry{eve}{even}{adj. 偶数的；adv. 甚至}
+\entry{event}{n. 事件}
+\entry{eventually}{adv. 最终；终究}
+\prefixentry{exa}{exactly}{adv. 恰好；精确地}
+\prefixentry{exc}{exceed}{v. 超过（严格大于）}
+\entry{except}{prep. 除……以外}
+\entry{exclude}{v. 排除；不包含}
+\entry{exclusive}{adj. 不包含边界的；互斥的}
+\entry{exclusive or}{n. 异或}
+\prefixentry{exe}{execute}{v. 执行}
+\prefixentry{exi}{exist}{v. 存在}
+\prefixentry{exp}{expand}{v. 展开；扩张}
+\entry{expectation}{n. 期望；数学期望}
+\entry{expected}{adj. 期望的；预期的}
+\entry{exponent}{n. 指数}
+\entry{exponential}{adj. 指数的；指数级的}
+\entry{exponential generating function}{n. 指数型生成函数；系数按阶乘归一化}
+\prefixentry{ext}{extend}{v. 扩展；延长}
+\entry{extended Euclidean algorithm}{n. 扩展欧几里得算法；求贝祖等式的一组系数}
+\entry{extension}{n. 扩展；扩展名}
+\entry{external}{adj. 外部的}
+\entry{extract}{v. 提取；取出}
+\entry{extreme}{adj. 极端的；最边缘的}
+\lettergroup{F}
+\prefixentry{fac}{face}{n. 面；平面图中的面}
+\entry{factor}{n. 因子；因数；v. 因式分解}
+\entry{factorial}{n. 阶乘}
+\entry{factorization}{n. 因数分解；因式分解}
+\prefixentry{fai}{fail}{v. 失败；不满足}
+\entry{failure link}{n. 失配指针；匹配失败后回退的自动机状态链接}
+\prefixentry{fal}{false}{adj. 假的；逻辑值为假}
+\prefixentry{fas}{fast Fourier transform}{n. 快速傅里叶变换；简称 FFT}
+\prefixentry{fea}{feasible}{adj. 可行的；满足全部约束的}
+\prefixentry{fen}{Fenwick tree}{n. 树状数组}
+\prefixentry{few}{fewer}{adj. 更少的；修饰可数对象}
+\prefixentry{fft}{FFT}{n. 快速傅里叶变换（fast Fourier transform）}
+\prefixentry{fin}{finite}{adj. 有限的}
+\entry{finite field}{n. 有限域；元素个数有限的域}
+\prefixentry{fir}{first}{adj./adv. 第一个的／首先}
+\prefixentry{fit}{fit}{v. 放得下；符合；拟合}
+\prefixentry{fix}{fixed}{adj. 固定的}
+\prefixentry{fli}{flip}{v. 翻转；将二进制位取反}
+\prefixentry{flo}{floating-point}{adj. 浮点的}
+\entry{floor}{n. 向下取整；不大于原数的最大整数}
+\entry{flow}{n. 流；流量}
+\entry{flow conservation}{n. 流量守恒；中间点总流入等于总流出}
+\entry{Floyd-Warshall algorithm}{n. 弗洛伊德算法；求全源最短路}
+\prefixentry{flu}{flush}{v. 刷新输出缓冲区}
+\prefixentry{fol}{following}{adj. 接下来的；下述的}
+\prefixentry{for}{forbid}{v. 禁止}
+\entry{for each}{adv. 对每一个；逐个}
+\entry{forest}{n. 森林；无环无向图}
+\entry{formal power series}{n. 形式幂级数；按系数作形式运算，不要求收敛}
+\entry{formula}{n. 公式}
+\prefixentry{fra}{fraction}{n. 分数；一部分}
+\prefixentry{fre}{frequency}{n. 频次；频率}
+\prefixentry{ful}{full}{adj. 满的；完整的；树结构中的含义须看定义}
+\prefixentry{fun}{function}{n. 函数}
+\lettergroup{G}
+\prefixentry{gau}{Gaussian elimination}{n. 高斯消元}
+\prefixentry{gcd}{gcd}{n. 最大公约数}
+\prefixentry{gen}{general}{adj. 一般的；通用的}
+\entry{generate}{v. 生成}
+\entry{generating function}{n. 生成函数；用级数系数编码数列}
+\prefixentry{geo}{geometric}{adj. 几何的；geometric progression：等比数列}
+\entry{geometric distribution}{n. 几何分布；首次成功的等待次数，起始计数须看定义}
+\entry{geometric progression}{n. 等比数列}
+\prefixentry{giv}{given}{adj. 给定的}
+\prefixentry{glo}{global}{adj. 全局的}
+\prefixentry{gra}{graph}{n. 图；顶点和边构成的结构}
+\prefixentry{gre}{greater}{adj. 更大的；greater than 表示严格大于}
+\entry{greedy}{adj. 贪心的}
+\prefixentry{gri}{grid}{n. 网格；格点阵列}
+\prefixentry{gru}{Grundy number}{n. SG 值；正常玩法下公平无环博弈的状态值}
+\prefixentry{gua}{guarantee}{v. 保证；题面保证的条件无需自行假设}
+\lettergroup{H}
+\prefixentry{hal}{half-open}{adj. 半开的；区间只含一个端点}
+\entry{half-plane}{n. 半平面；一条直线一侧的平面区域}
+\entry{halve}{v. 减半；分成两半}
+\prefixentry{ham}{Hamiltonian}{adj. 哈密顿的；路径经过每个顶点恰好一次}
+\entry{Hamming distance}{n. 汉明距离；等长串对应位置不同的数量}
+\prefixentry{har}{harmonic number}{n. 调和数；前若干正整数倒数的和}
+\prefixentry{has}{hash}{n. 哈希值；v. 散列}
+\prefixentry{hea}{heap}{n. 堆}
+\entry{heavy-light decomposition}{n. 树链剖分；将树拆成重链以处理路径操作}
+\prefixentry{hei}{height}{n. 高；高度}
+\prefixentry{hen}{hence}{adv. 因此；由此}
+\prefixentry{hex}{hexadecimal}{adj. 十六进制的}
+\prefixentry{hit}{hitting time}{n. 首达时间；随机过程首次进入指定状态的时间}
+\prefixentry{hop}{Hopcroft-Karp algorithm}{n. Hopcroft-Karp 二分图最大匹配算法}
+\prefixentry{hor}{horizontal}{adj. 水平的；横向的}
+\prefixentry{hyp}{hypergeometric distribution}{n. 超几何分布；无放回抽样中的目标对象个数分布}
+\entry{hypotenuse}{n. 直角三角形的斜边}
+\lettergroup{I}
+\prefixentry{ide}{idempotent}{adj. 幂等的；与自身运算仍得到自身}
+\entry{identical}{adj. 完全相同的}
+\entry{identifier}{n. 标识符；编号}
+\entry{identity}{n. 恒等式；单位元；身份}
+\prefixentry{iff}{iff}{conj. 当且仅当（if and only if 的缩写）}
+\prefixentry{ign}{ignore}{v. 忽略}
+\prefixentry{imm}{immediate}{adj. 直接的；紧接着的}
+\entry{immutable}{adj. 不可修改的}
+\prefixentry{imp}{impartial game}{n. 公平组合博弈；双方在同一局面具有相同合法操作}
+\entry{implementation}{n. 实现}
+\entry{implication}{n. 蕴含；逻辑推出关系}
+\entry{imply}{v. 意味着；逻辑上推出}
+\entry{impossible}{adj. 不可能的；无解的}
+\prefixentry{inc}{incenter}{n. 三角形内心}
+\entry{incident}{adj. 关联的；边与其端点关联}
+\entry{include}{v. 包含}
+\entry{inclusion-exclusion principle}{n. 容斥原理}
+\entry{inclusive}{adj. 包含边界或端点的}
+\entry{incoming}{adj. 进入的；入边的}
+\entry{increase}{v. 增加；上升}
+\entry{increasing}{adj. 递增的；是否严格须看定义}
+\prefixentry{ind}{indegree}{n. 入度}
+\entry{independent}{adj. 独立的；互不影响的}
+\entry{independent set}{n. 独立集：任意两顶点均不相邻的集合}
+\entry{index}{n. 下标；索引；复数为 indices 或 indexes}
+\entry{indicator variable}{n. 指示变量；事件发生为一，否则为零}
+\entry{indistinguishable}{adj. 不可区分的；交换身份不产生新方案}
+\entry{induce}{v. 导出；诱导}
+\entry{induced subgraph}{n. 诱导子图；保留所选顶点之间的全部原边}
+\prefixentry{ine}{inequality}{n. 不等式}
+\prefixentry{inf}{infinite}{adj. 无限的；无穷的}
+\prefixentry{ini}{initial}{adj. 初始的}
+\entry{initialize}{v. 初始化}
+\prefixentry{inj}{injective}{adj. 单射的；不同输入对应不同输出}
+\prefixentry{ino}{inorder traversal}{n. 中序遍历；先左子树，再根，后右子树}
+\prefixentry{inp}{in-place}{adj./adv. 原地的／地}
+\entry{input}{n. 输入；v. 输入}
+\prefixentry{ins}{inscribed}{adj. 内接的}
+\entry{insert}{v. 插入}
+\entry{inside}{prep./adv. 在内部；是否含边界须看说明}
+\entry{instance}{n. 实例；一个具体问题或测试数据}
+\entry{instead}{adv. 改为；取而代之}
+\prefixentry{int}{integer}{n. 整数}
+\entry{integral}{adj. 整数的；n. 积分}
+\entry{interact}{v. 交互}
+\entry{interchange}{v. 互换}
+\entry{interior}{n. 内部；通常不包含边界}
+\entry{intermediate}{adj. 中间的；中间步骤的}
+\entry{internal}{adj. 内部的}
+\entry{interpolate}{v. 插值；构造通过已知数据点的函数}
+\entry{interpolation}{n. 插值}
+\entry{intersect}{v. 相交}
+\entry{intersection}{n. 交集；交点；交叠部分}
+\entry{interval}{n. 区间；时间间隔}
+\prefixentry{inv}{invariant}{n. 不变量；adj. 保持不变的}
+\entry{inverse}{n./adj. 逆／逆的；如逆函数、逆元}
+\entry{inversion}{n. 逆序；inversion pair：逆序对}
+\entry{invert}{v. 求逆；反转；将位取反，依题意区分}
+\entry{involve}{v. 涉及；包含}
+\prefixentry{irr}{irreducible}{adj. 不可约的；不能进一步分解的}
+\prefixentry{iso}{isomorphic}{adj. 同构的}
+\entry{isosceles}{adj. 等腰的}
+\prefixentry{ite}{iterate}{v. 迭代；遍历}
+\lettergroup{J}
+\prefixentry{joi}{join}{v. 连接；合并}
+\prefixentry{jos}{Josephus problem}{n. 约瑟夫问题；环上按固定规则报数淘汰}
+\prefixentry{jum}{jump}{v. 跳跃；跳转}
+\lettergroup{K}
+\prefixentry{ker}{kernel}{n. 核；线性映射的零空间或多边形的可见核}
+\prefixentry{key}{key}{n. 键；关键字}
+\prefixentry{kmp}{KMP}{n. KMP 字符串匹配算法}
+\prefixentry{kna}{knapsack}{n. 背包；背包问题}
+\prefixentry{kni}{knight}{n. 国际象棋中的马；按日字形移动}
+\prefixentry{kru}{Kruskal's algorithm}{n. 克鲁斯卡尔最小生成树算法}
+\lettergroup{L}
+\prefixentry{lab}{label}{n. 标签；标号；v. 标记}
+\prefixentry{lag}{Lagrange interpolation}{n. 拉格朗日插值}
+\prefixentry{lap}{Laplacian matrix}{n. 拉普拉斯矩阵；无向图中常为度矩阵减邻接矩阵}
+\prefixentry{las}{last}{adj. 最后的；v. 持续}
+\prefixentry{lat}{lattice}{n. 格；格点结构}
+\entry{lattice point}{n. 格点；坐标为整数的点}
+\prefixentry{lay}{layer}{n. 层}
+\prefixentry{laz}{lazy propagation}{n. 懒标记下传；延迟执行区间更新}
+\prefixentry{lca}{LCA}{n. 最近公共祖先（lowest common ancestor）}
+\prefixentry{lcm}{lcm}{n. 最小公倍数}
+\prefixentry{lcp}{LCP}{n. 最长公共前缀（longest common prefix）}
+\prefixentry{lcs}{LCS}{n. 通常指最长公共子序列；有时指最长公共子串，须看定义}
+\prefixentry{lea}{leading}{adj. 开头的；leading zeros：前导零}
+\entry{leaf}{n. 叶节点；复数为 leaves}
+\entry{least}{adj. 最少的；最小的}
+\prefixentry{lef}{leftmost}{adj. 最左侧的}
+\prefixentry{len}{length}{n. 长度}
+\prefixentry{les}{less}{adj./adv. 更少的／更少；less than 表示严格小于}
+\prefixentry{let}{letter}{n. 字母；区别于任意字符}
+\prefixentry{lev}{level}{n. 层；级别}
+\prefixentry{lex}{lexicographical}{adj. 字典序的；从首个不同位置比较}
+\entry{lexicographically}{adv. 按字典序}
+\prefixentry{lim}{limit}{n. 极限；限制；v. 限制}
+\prefixentry{lin}{linear}{adj. 线性的；一次的}
+\entry{linear basis}{n. 线性基；异或题中常指二元域上的向量基}
+\entry{linearly independent}{adj. 线性无关的}
+\entry{linear recurrence}{n. 线性递推}
+\entry{line segment}{n. 线段；有两个端点，区别于无限延伸的直线}
+\prefixentry{lis}{LIS}{n. 最长上升子序列；是否严格上升须看定义}
+\prefixentry{lit}{literal}{n. 字面量；逻辑中的变量或其否定}
+\prefixentry{loc}{local}{adj. 局部的}
+\entry{locate}{v. 定位；找出位置}
+\prefixentry{log}{logarithm}{n. 对数}
+\prefixentry{lon}{longest common prefix}{n. 最长公共前缀}
+\entry{longest common subsequence}{n. 最长公共子序列；不要求连续}
+\entry{longest common substring}{n. 最长公共子串；必须连续}
+\entry{longest increasing subsequence}{n. 最长上升子序列}
+\prefixentry{loo}{loop}{n. 循环；自环}
+\prefixentry{los}{losing position}{n. 必败态；双方最优操作下当前行动者会输的局面}
+\prefixentry{low}{lower bound}{n. 下界；不大于所有被考察值的界}
+\entry{lowercase}{adj. 小写的}
+\entry{lowest common ancestor}{n. 最近公共祖先；公共祖先中深度最大的节点}
+\prefixentry{lyn}{Lyndon word}{n. Lyndon 串；严格小于自身所有非平凡循环移位的串}
+\lettergroup{M}
+\prefixentry{mag}{magnitude}{n. 大小；数量级；向量或复数的模}
+\prefixentry{mai}{maintain}{v. 维护；保持}
+\prefixentry{maj}{majority}{n. 多数；严格多数通常指超过一半}
+\prefixentry{man}{Manhattan distance}{n. 曼哈顿距离；各坐标差的绝对值之和}
+\prefixentry{map}{map}{n. 映射；地图；v. 映射}
+\prefixentry{mar}{marginal cost}{n. 边际费用；多增加一个单位产生的额外费用}
+\entry{mark}{v. 标记；n. 标记}
+\entry{Markov chain}{n. 马尔可夫链}
+\prefixentry{mat}{match}{v. 匹配；n. 匹配项；比赛}
+\entry{matching}{n. 图的匹配：所选边没有公共端点}
+\entry{matrix}{n. 矩阵；复数为 matrices}
+\entry{matrix-tree theorem}{n. 矩阵树定理；用拉普拉斯矩阵的余子式计数生成树}
+\prefixentry{max}{maximal}{adj. 极大的；不能再扩充，未必全局最大}
+\entry{maximize}{v. 最大化；使……尽可能大}
+\entry{maximum}{n./adj. 最大值／最大的；指全局最大}
+\entry{maximum flow}{n. 最大流}
+\prefixentry{mea}{mean}{n. 平均值；v. 意味着}
+\prefixentry{med}{median}{n. 中位数；三角形的中线}
+\prefixentry{mee}{meet}{v. 相遇；满足（条件）}
+\prefixentry{mem}{memoization}{n. 记忆化；缓存已计算的状态结果}
+\prefixentry{mer}{merge}{v. 合并；归并}
+\prefixentry{mex}{mex}{n. 最小未出现的非负整数}
+\prefixentry{mid}{midpoint}{n. 中点}
+\prefixentry{min}{minimal}{adj. 极小的；不能再缩减，未必全局最小}
+\entry{minimize}{v. 最小化；使……尽可能小}
+\entry{minimum}{n./adj. 最小值／最小的；指全局最小}
+\entry{minimum cost flow}{n. 最小费用流；达到指定流量时使总费用最小}
+\entry{minimum cut}{n. 最小割；容量或权值最小的割}
+\entry{minimum spanning tree}{n. 最小生成树；边权总和最小的生成树}
+\entry{minus}{prep. 减去；adj. 负的}
+\prefixentry{mir}{mirror}{v. 镜像；n. 镜像}
+\prefixentry{mis}{misere play}{n. 反常玩法；通常为无法行动者获胜，须看具体规则}
+\entry{mismatch}{n. 不匹配；失配}
+\prefixentry{mob}{Mobius inversion}{n. 莫比乌斯反演；从约数和等关系恢复原函数}
+\prefixentry{mod}{modular inverse}{n. 模逆元；与原数相乘后模给定模数余一的数}
+\entry{modulo}{prep. 模；按某个模数求余或讨论同余}
+\entry{modulus}{n. 模数；复数的模；依上下文区分}
+\prefixentry{mom}{moment}{n. 时刻；概率论中的矩}
+\prefixentry{mon}{monotonic}{adj. 单调的}
+\entry{monotonic queue}{n. 单调队列}
+\entry{monotonic stack}{n. 单调栈}
+\prefixentry{mov}{move}{n. 一步操作；v. 移动}
+\prefixentry{mst}{MST}{n. 最小生成树（minimum spanning tree）}
+\prefixentry{mul}{multiple}{n. 倍数；adj. 多个的}
+\entry{multiplicative function}{n. 积性函数；对互质参数满足乘法关系}
+\entry{multiplicity}{n. 重数；同一元素或根重复出现的次数}
+\entry{multiply}{v. 乘；乘以}
+\entry{multiset}{n. 多重集合；允许元素重复并记录重数}
+\prefixentry{mut}{mutually}{adv. 相互地；彼此}
+\lettergroup{N}
+\prefixentry{nam}{namely}{adv. 即；也就是}
+\prefixentry{nec}{necessary}{adj. 必要的；缺少该条件则不能成立}
+\prefixentry{neg}{negate}{v. 否定；取相反数，依上下文区分}
+\entry{negative}{adj. 负的；严格小于零}
+\entry{negative cycle}{n. 负环；边权总和为负的环}
+\prefixentry{nei}{neighbor}{n. 邻居；邻点}
+\entry{neither}{det./pron. 两者都不}
+\prefixentry{nes}{nested}{adj. 嵌套的}
+\prefixentry{nim}{Nim}{n. 尼姆博弈；每步选一堆取走正数个物品}
+\prefixentry{nod}{node}{n. 节点}
+\prefixentry{non}{non-decreasing}{adj. 非递减的；后一个大于或等于前一个}
+\entry{nonempty}{adj. 非空的}
+\entry{non-increasing}{adj. 非递增的；后一个小于或等于前一个}
+\entry{non-negative}{adj. 非负的；大于或等于零}
+\entry{non-positive}{adj. 非正的；小于或等于零}
+\entry{nonzero}{adj. 非零的}
+\prefixentry{nor}{norm}{n. 范数}
+\entry{normal distribution}{n. 正态分布}
+\entry{normalize}{v. 归一化；规范化}
+\entry{normal play}{n. 正常玩法；无法进行合法操作的一方输}
+\prefixentry{not}{notation}{n. 记号；表示法}
+\prefixentry{ntt}{NTT}{n. 数论变换（number theoretic transform）}
+\prefixentry{num}{number}{n. 数；数量；编号}
+\entry{number theoretic transform}{n. 数论变换；在有限域等代数结构中进行离散变换}
+\entry{numerator}{n. 分子}
+\entry{numerical}{adj. 数值的}
+\lettergroup{O}
+\prefixentry{obl}{oblique}{adj. 倾斜的}
+\prefixentry{obs}{obstacle}{n. 障碍物}
+\prefixentry{obt}{obtain}{v. 得到；求得}
+\prefixentry{occ}{occur}{v. 出现；发生}
+\entry{occurrence}{n. 一次出现；出现位置}
+\prefixentry{oct}{octal}{adj. 八进制的}
+\prefixentry{odd}{odd}{adj. 奇数的}
+\prefixentry{off}{offline}{adj. 离线的；可先获知全部操作再重排处理}
+\prefixentry{omi}{omit}{v. 省略；略去}
+\prefixentry{onl}{online}{adj. 在线的；按到达顺序处理，不能预知后续输入}
+\prefixentry{ont}{onto}{adj. 满射的；覆盖整个陪域}
+\prefixentry{ope}{open}{adj. 开的；区间不包含端点}
+\entry{operand}{n. 操作数}
+\entry{operation}{n. 操作；运算}
+\entry{operator}{n. 运算符；算子}
+\prefixentry{opp}{opposite}{adj. 相反的；相对的}
+\prefixentry{opt}{optimal}{adj. 最优的}
+\entry{option}{n. 选项；可选操作}
+\entry{optional}{adj. 可选的；非必须的}
+\prefixentry{orb}{orbit}{n. 轨道；群作用下可互相变换的一组对象}
+\prefixentry{ord}{order}{n. 顺序；阶；v. 排序}
+\entry{ordered}{adj. 有序的；顺序不同通常视为不同对象}
+\entry{order statistic}{n. 顺序统计量；排序后指定位置的值}
+\entry{ordinal}{adj. 序数的；表示第几个的}
+\entry{ordinary generating function}{n. 普通生成函数；直接以数列各项为系数}
+\prefixentry{ori}{orientation}{n. 朝向；定向}
+\entry{origin}{n. 原点；起点}
+\entry{original}{adj. 原始的}
+\prefixentry{ort}{orthogonal}{adj. 正交的；垂直的}
+\prefixentry{oth}{otherwise}{adv. 否则；在其他情况下}
+\prefixentry{out}{outdegree}{n. 出度}
+\entry{outgoing}{adj. 向外的；出边的}
+\entry{output}{n. 输出；v. 输出}
+\entry{outside}{prep./adv. 在外部}
+\prefixentry{ove}{overall}{adj./adv. 总体的／总共}
+\entry{overflow}{n./v. 溢出}
+\entry{overlap}{v. 重叠；有公共部分}
+\entry{override}{v. 覆盖原有规则或设置}
+\entry{overwrite}{v. 覆写；以新内容替代原内容}
+\lettergroup{P}
+\prefixentry{pai}{pair}{n. 一对；两个元素组成的对象}
+\entry{pairwise}{adv. 两两地；对每一对对象均成立}
+\prefixentry{pal}{palindrome}{n. 回文；正读与倒读相同}
+\entry{palindromic tree}{n. 回文树；回文自动机}
+\prefixentry{par}{parallel}{adj. 平行的；并行的}
+\entry{parallel edges}{n. 平行边；端点相同的多条边，常称重边}
+\entry{parameter}{n. 参数}
+\entry{parent}{n. 父节点}
+\entry{parenthesis}{n. 圆括号；复数为 parentheses}
+\entry{parity}{n. 奇偶性}
+\entry{parse}{v. 解析}
+\entry{partial}{adj. 部分的；偏的}
+\entry{partial order}{n. 偏序；满足自反、反对称与传递性}
+\entry{partition}{n. 划分；分拆；v. 分成若干部分}
+\prefixentry{pas}{pass}{v. 经过；传递；通过}
+\prefixentry{pat}{path}{n. 路径；是否允许重复顶点须看定义}
+\entry{path cover}{n. 路径覆盖；用若干路径覆盖指定的点或边}
+\entry{pattern}{n. 模式；待匹配的模式串}
+\prefixentry{pen}{penalty}{n. 惩罚；罚分；额外代价}
+\prefixentry{per}{per}{prep. 每；每一个单位}
+\entry{percent}{n. 百分比}
+\entry{perfect}{adj. 完美的；perfect matching：覆盖所有顶点的匹配}
+\entry{perfect square}{n. 完全平方数；某个整数的平方}
+\entry{perform}{v. 执行；进行}
+\entry{perimeter}{n. 周长}
+\entry{period}{n. 周期}
+\entry{periodic}{adj. 周期性的}
+\entry{permutation}{n. 排列；通常保留顺序且每个元素恰出现一次}
+\entry{perpendicular}{adj. 垂直的}
+\entry{persistent}{adj. 持久的；数据结构中指可访问历史版本的}
+\prefixentry{pic}{pick}{v. 选取}
+\prefixentry{pig}{pigeonhole principle}{n. 鸽巢原理；抽屉原理}
+\prefixentry{pil}{pile}{n. 一堆；取石子博弈中的石子堆}
+\prefixentry{piv}{pivot}{n. 主元；消元中的基准元素}
+\prefixentry{pla}{place}{v. 放置；n. 位置；位}
+\entry{planar}{adj. 平面的；planar graph：可无交叉画在平面上的图}
+\entry{plane}{n. 平面}
+\prefixentry{poi}{point}{n. 点}
+\entry{Poisson distribution}{n. 泊松分布}
+\prefixentry{pol}{polar angle}{n. 极角}
+\entry{polygon}{n. 多边形}
+\entry{polynomial}{n. 多项式；adj. 多项式的}
+\prefixentry{pop}{pop}{v. 弹出（栈顶或队列中的元素）}
+\prefixentry{pos}{position}{n. 位置}
+\entry{positive}{adj. 正的；严格大于零}
+\entry{possible}{adj. 可能的；可行的}
+\entry{postorder traversal}{n. 后序遍历；处理完子树后再访问根}
+\prefixentry{pot}{potential}{n. 势能；费用流中用于重标边费用的顶点标号}
+\prefixentry{pow}{power}{n. 幂；次方}
+\entry{power series}{n. 幂级数}
+\prefixentry{pre}{precede}{v. 位于……之前}
+\entry{precedence}{n. 优先级；先后次序}
+\entry{precision}{n. 精度}
+\entry{predecessor}{n. 前驱}
+\entry{prefix}{n. 前缀；从开头起的一段}
+\entry{prefix sum}{n. 前缀和}
+\entry{preorder traversal}{n. 前序遍历；先访问根，再访问子树}
+\entry{prepend}{v. 添加到开头}
+\entry{preserve}{v. 保持；保留}
+\entry{previous}{adj. 前一个的；先前的}
+\prefixentry{pri}{primality test}{n. 素性测试；判断是否为质数}
+\entry{prime}{adj. 素的；prime number：质数，必须大于一}
+\entry{primitive}{adj. 原始的；本原的；基本的}
+\entry{primitive root}{n. 原根；生成模给定整数的全部可逆剩余类的元素}
+\entry{Prim's algorithm}{n. 普里姆最小生成树算法}
+\entry{principal}{adj. 主要的；主值的}
+\entry{print}{v. 输出；打印}
+\entry{prior}{adj. 先前的；优先的}
+\entry{priority}{n. 优先级}
+\prefixentry{pro}{probability}{n. 概率}
+\entry{probability density}{n. 概率密度；不是连续变量取单个值的概率}
+\entry{probability generating function}{n. 概率生成函数；以非负整数取值的概率为系数}
+\entry{process}{v. 处理；n. 过程}
+\entry{product}{n. 乘积；积}
+\entry{profit}{n. 利润；收益}
+\entry{projection}{n. 投影}
+\entry{proper}{adj. 真包含意义的；proper subset：真子集}
+\entry{property}{n. 性质；属性}
+\entry{provided}{conj. 只要；在……条件下}
+\prefixentry{pru}{Prufer sequence}{n. 普吕弗序列；带标号树的一种序列编码}
+\entry{prune}{v. 剪枝；删去不必继续搜索的分支}
+\prefixentry{pus}{push}{v. 压入栈；加入容器}
+\lettergroup{Q}
+\prefixentry{qua}{quadrant}{n. 象限}
+\entry{quadratic}{adj. 二次的；平方级的}
+\entry{quadratic residue}{n. 二次剩余；模意义下某个数的平方，是否含零须看约定}
+\entry{quadrilateral}{n. 四边形}
+\entry{quantity}{n. 数量}
+\prefixentry{que}{query}{n. 询问；查询；v. 查询}
+\entry{queue}{n. 队列}
+\prefixentry{quo}{quotient}{n. 商}
+\lettergroup{R}
+\prefixentry{rad}{radius}{n. 半径；复数为 radii}
+\prefixentry{ran}{random}{adj. 随机的；区别于 arbitrary}
+\entry{random variable}{n. 随机变量}
+\entry{random walk}{n. 随机游走}
+\entry{range}{n. 范围；值域；极差，依上下文区分}
+\entry{range minimum query}{n. 区间最小值查询}
+\entry{rank}{n. 排名；秩}
+\prefixentry{rat}{ratio}{n. 比；比率}
+\entry{rational}{adj. 有理的；rational number：有理数}
+\prefixentry{ray}{ray}{n. 射线}
+\prefixentry{rea}{reach}{v. 到达}
+\entry{reachable}{adj. 可达的}
+\entry{real}{adj. 实的；real number：实数}
+\entry{rearrange}{v. 重新排列}
+\prefixentry{rec}{receive}{v. 接收}
+\entry{reciprocal}{n. 倒数}
+\entry{reconstruct}{v. 重构；还原}
+\entry{rectangle}{n. 矩形}
+\entry{rectangular}{adj. 矩形的}
+\entry{recurrence}{n. 递推关系}
+\entry{recursive}{adj. 递归的}
+\prefixentry{red}{reduce}{v. 减少；化简；归约}
+\entry{reduced cost}{n. 约化费用；按顶点势能调整后的边费用}
+\entry{redundant}{adj. 冗余的；多余的}
+\prefixentry{ref}{reflect}{v. 反射；关于某条线或平面作对称}
+\prefixentry{reg}{regardless}{adv. 不论；不受……影响}
+\entry{region}{n. 区域}
+\entry{regular}{adj. 规则的；regular polygon：正多边形}
+\prefixentry{rej}{reject}{v. 拒绝；不接受}
+\prefixentry{rel}{relation}{n. 关系}
+\entry{relative}{adj. 相对的}
+\entry{relatively prime}{adj. 互质的}
+\entry{relax}{v. 松弛；尝试改进当前最优距离或代价}
+\prefixentry{rem}{remainder}{n. 余数；剩余部分}
+\entry{remaining}{adj. 剩余的}
+\entry{remove}{v. 移除；删除}
+\prefixentry{reo}{reorder}{v. 重排}
+\prefixentry{rep}{repeat}{v. 重复}
+\entry{replace}{v. 替换}
+\entry{represent}{v. 表示；代表}
+\entry{representation}{n. 表示形式；编码形式}
+\prefixentry{req}{require}{v. 要求；需要}
+\prefixentry{rer}{reroot}{v. 换根；改变有根树的根节点}
+\prefixentry{res}{residual}{adj. 残余的；residual network：残量网络}
+\entry{residual capacity}{n. 残量容量；残量网络中边的可用容量}
+\entry{residual network}{n. 残量网络}
+\entry{residue}{n. 余数；剩余类；数论中常指模意义下的值}
+\entry{respectively}{adv. 分别地；按所列顺序一一对应}
+\entry{restore}{v. 恢复；还原}
+\entry{restrict}{v. 限制}
+\prefixentry{ret}{retain}{v. 保留}
+\entry{retrieve}{v. 取回；检索}
+\entry{return}{v. 返回}
+\prefixentry{rev}{reverse}{v. 反转顺序；adj. 反向的}
+\entry{revert}{v. 恢复原状；撤销变化}
+\prefixentry{rig}{rightmost}{adj. 最右侧的}
+\prefixentry{rmq}{RMQ}{n. 区间最值查询；通常指区间最小值查询}
+\prefixentry{rol}{rollback}{n./v. 回滚；恢复到先前状态}
+\entry{rolling hash}{n. 滚动哈希}
+\prefixentry{roo}{root}{n. 根；根节点；方程的根}
+\entry{rooted}{adj. 有根的}
+\entry{root of unity}{n. 单位根；某个正整数次幂等于一的数}
+\prefixentry{rot}{rotate}{v. 旋转；循环移位}
+\entry{rotating calipers}{n. 旋转卡壳；凸多边形极值问题的常用方法}
+\prefixentry{rou}{round}{v. 舍入；n. 回合；轮次}
+\entry{route}{n. 路线}
+\prefixentry{row}{row}{n. 行；横向的一行}
+\prefixentry{rul}{rule}{n. 规则}
+\lettergroup{S}
+\prefixentry{sam}{sample}{n. 样例；样本}
+\prefixentry{sat}{satisfy}{v. 满足（条件、约束或方程）}
+\entry{saturated}{adj. 饱和的；流网络中指边流量已达到容量}
+\prefixentry{sca}{scalar}{n. 标量}
+\entry{scale}{n. 规模；比例；v. 缩放}
+\prefixentry{scc}{SCC}{n. 强连通分量（strongly connected component）}
+\prefixentry{sch}{schedule}{n. 调度方案；v. 安排}
+\prefixentry{sco}{score}{n. 得分；v. 得分}
+\prefixentry{seg}{segment}{n. 线段；一段连续区间}
+\entry{segment tree}{n. 线段树}
+\prefixentry{sel}{select}{v. 选择}
+\entry{self-loop}{n. 自环；两端为同一顶点的边}
+\prefixentry{sep}{separate}{v. 分离；adj. 分开的}
+\prefixentry{seq}{sequence}{n. 序列；有顺序的一列元素}
+\prefixentry{ser}{series}{n. 级数；一系列}
+\prefixentry{set}{set}{n. 集合；通常不计顺序且不保留重复元素}
+\prefixentry{sev}{several}{det. 若干个；通常表示多个}
+\prefixentry{sha}{share}{v. 共享；具有共同的部分}
+\prefixentry{shi}{shift}{v. 移位；平移}
+\prefixentry{sho}{shortest}{adj. 最短的}
+\prefixentry{shu}{shuffle}{v. 打乱顺序；洗牌}
+\prefixentry{sid}{side}{n. 边；一侧}
+\prefixentry{sie}{sieve}{n. 筛法；v. 筛选}
+\prefixentry{sig}{sign}{n. 正负号；符号}
+\entry{significant}{adj. 有效的；有意义的；位权高的}
+\prefixentry{sim}{similar}{adj. 相似的}
+\entry{simple}{adj. 简单的；简单图通常无自环和重边}
+\entry{simulate}{v. 模拟}
+\entry{simultaneously}{adv. 同时地}
+\prefixentry{sin}{single}{adj. 单个的；唯一一个的}
+\entry{singular}{adj. 奇异的；矩阵中指不可逆的}
+\entry{sink}{n. 汇点}
+\prefixentry{siz}{size}{n. 大小；元素个数；尺寸}
+\prefixentry{ski}{skip}{v. 跳过}
+\prefixentry{sli}{sliding window}{n. 滑动窗口}
+\prefixentry{slo}{slope}{n. 斜率}
+\prefixentry{sol}{sole}{adj. 唯一的}
+\prefixentry{sor}{sort}{v. 排序}
+\prefixentry{sou}{source}{n. 源点；来源}
+\prefixentry{spa}{space}{n. 空间；空格}
+\entry{span}{v. 张成；跨越}
+\entry{spanning tree}{n. 生成树；包含原图全部顶点的树形子图}
+\entry{sparse}{adj. 稀疏的}
+\entry{sparse table}{n. 稀疏表；竞赛中通常称 ST 表}
+\prefixentry{spe}{special judge}{n. 特殊判题器；按规则校验答案而非逐字比较}
+\entry{specify}{v. 指定；明确说明}
+\prefixentry{sph}{sphere}{n. 球面；有时泛指球，须区分是否包含内部}
+\prefixentry{spl}{split}{v. 拆分}
+\prefixentry{squ}{square}{n. 正方形；平方；adj. 方形的}
+\entry{square-free}{adj. 无平方因子的；不含大于一的平方数因子}
+\entry{square root}{n. 平方根}
+\prefixentry{sta}{stable}{adj. 稳定的；稳定排序保留等关键字元素的相对顺序}
+\entry{stack}{n. 栈}
+\entry{state}{n. 状态；v. 陈述}
+\entry{statement}{n. 题面；语句；陈述}
+\entry{stationary}{adj. 静止的；不变的}
+\entry{stationary distribution}{n. 平稳分布；经过一次状态转移后分布不变}
+\prefixentry{ste}{step}{n. 步骤；一步}
+\entry{Stern-Brocot tree}{n. Stern-Brocot 树；组织正有理数的二叉树}
+\prefixentry{sti}{Stirling number}{n. 斯特林数；须区分第一类、第二类及符号约定}
+\prefixentry{sto}{store}{v. 存储}
+\prefixentry{str}{straight}{adj. 直的}
+\entry{strictly}{adv. 严格地；比较时排除相等}
+\entry{string}{n. 字符串}
+\entry{strip}{n. 条带；v. 去除首尾指定字符}
+\entry{strongly connected}{adj. 强连通的；任意两点之间双向均可达}
+\entry{strongly connected component}{n. 强连通分量；极大的两两双向可达顶点集合}
+\prefixentry{sub}{subarray}{n. 子数组；竞赛中通常指连续的一段}
+\entry{subgraph}{n. 子图}
+\entry{subgroup}{n. 子群}
+\entry{submask}{n. 子掩码；置位集合是原掩码置位集合的子集}
+\entry{submatrix}{n. 子矩阵；行列是否连续须看定义}
+\entry{subsequence}{n. 子序列；可跳过元素，但保留原相对顺序}
+\entry{subset}{n. 子集；可以等于原集合}
+\entry{subset sum}{n. 子集和；从给定元素中选取若干个求和}
+\entry{substitute}{v. 替换；代入}
+\entry{substring}{n. 子串；必须是原字符串中连续的一段}
+\entry{subtract}{v. 减去}
+\entry{subtree}{n. 子树；有根树题中常指某节点及其全部后代}
+\prefixentry{suc}{succeed}{v. 成功；紧随……之后}
+\entry{successive}{adj. 接连的；连续发生的}
+\entry{successor}{n. 后继}
+\entry{such that}{conj. 使得；满足下述条件}
+\prefixentry{suf}{sufficient}{adj. 充分的；满足该条件即可推出结论}
+\entry{suffix}{n. 后缀；直到末尾的一段}
+\entry{suffix array}{n. 后缀数组；按字典序排列所有后缀的起始位置}
+\entry{suffix automaton}{n. 后缀自动机}
+\prefixentry{sum}{sum}{n. 和；总和；v. 求和}
+\prefixentry{sup}{superset}{n. 超集；包含给定集合的集合}
+\entry{supply}{n. 供给；供给量；v. 提供}
+\prefixentry{sur}{surjective}{adj. 满射的；陪域中的每个元素都有原像}
+\prefixentry{swa}{swap}{v. 交换两个对象}
+\prefixentry{swe}{sweep line}{n. 扫描线}
+\prefixentry{sym}{symmetric}{adj. 对称的}
+\lettergroup{T}
+\prefixentry{tan}{tangent}{n. 切线；正切；adj. 相切的}
+\prefixentry{tar}{target}{n. 目标；目标值}
+\entry{Tarjan's algorithm}{n. Tarjan 算法；常用于强连通分量、割点或桥}
+\prefixentry{tay}{Taylor series}{n. 泰勒级数}
+\prefixentry{ter}{terminate}{v. 终止}
+\entry{ternary}{adj. 三元的；三进制的}
+\prefixentry{tes}{test case}{n. 测试用例；一组测试数据}
+\prefixentry{the}{there exists}{v. 存在；至少有一个符合条件的对象}
+\prefixentry{thr}{threshold}{n. 阈值}
+\prefixentry{tie}{tie}{n. 并列；平局；v. 打平}
+\prefixentry{til}{tile}{n. 瓦片；格块；v. 铺砌}
+\prefixentry{tim}{timestamp}{n. 时间戳}
+\prefixentry{tog}{toggle}{v. 在两种状态间切换}
+\prefixentry{tok}{token}{n. 记号；按分隔符读入的一个单元；筹码}
+\prefixentry{top}{topological}{adj. 拓扑的}
+\entry{topological order}{n. 拓扑序；每条有向边的起点均排在终点之前}
+\prefixentry{tot}{total}{n. 总数；总和；adj. 总计的}
+\entry{totient}{n. 欧拉函数值}
+\prefixentry{tra}{trace}{n. 迹；轨迹；v. 跟踪}
+\entry{trail}{n. 迹；图论中通常允许重顶点但不允许重边}
+\entry{trailing}{adj. 末尾的；trailing zeros：末尾连续的零}
+\entry{trajectory}{n. 轨迹}
+\entry{transfer}{v. 转移；传输}
+\entry{transform}{v. 变换}
+\entry{transition}{n. 转移；状态转移}
+\entry{transitive}{adj. 传递的；满足传递性的}
+\entry{transitive closure}{n. 传递闭包；补全可由传递关系推出的关系}
+\entry{translate}{v. 平移；转换；翻译}
+\entry{transportation}{n. 运输；运输分配问题}
+\entry{transpose}{v. 转置；n. 转置矩阵}
+\entry{trapezoid}{n. 梯形；是否排除平行四边形须看定义}
+\entry{traverse}{v. 遍历}
+\prefixentry{tre}{treap}{n. 树堆；兼具搜索树顺序和随机优先级堆序的树}
+\entry{tree}{n. 树；通常指连通无环无向图}
+\prefixentry{tri}{triangle}{n. 三角形}
+\entry{triangulation}{n. 三角剖分}
+\entry{trie}{n. 字典树；前缀树}
+\entry{triple}{n. 三元组；v. 变为三倍}
+\entry{trivial}{adj. 平凡的；直接可得的}
+\prefixentry{tru}{truncate}{v. 截断；整数截断方向须看定义}
+\prefixentry{tup}{tuple}{n. 元组；有顺序的一组元素}
+\prefixentry{tur}{turn}{n. 回合；轮到某人的操作机会；v. 转向}
+\prefixentry{twi}{twice}{adv. 两次；两倍}
+\prefixentry{typ}{type}{n. 类型；种类}
+\lettergroup{U}
+\prefixentry{unb}{unbounded}{adj. 无界的}
+\prefixentry{und}{undefined}{adj. 未定义的}
+\entry{underlying}{adj. 底层的；基础的}
+\entry{undirected}{adj. 无向的}
+\entry{undo}{v. 撤销}
+\prefixentry{uni}{uniform}{adj. 均匀的；uniformly at random：等概率随机选取}
+\entry{unimodal}{adj. 单峰或单谷的；三分搜索常要求此性质}
+\entry{union}{n. 并集；v. 合并集合}
+\entry{unique}{adj. 唯一的；有时指去重后的，依语境区分}
+\entry{unit}{n. 单位；adj. 单位长度或单位大小的}
+\prefixentry{unl}{unless}{conj. 除非；若不满足后述条件则……}
+\prefixentry{uno}{unordered}{adj. 无序的；排列顺序通常不影响对象身份}
+\prefixentry{unr}{unreachable}{adj. 不可达的}
+\prefixentry{uns}{unsigned}{adj. 无符号的}
+\prefixentry{unt}{until}{conj./prep. 直到；终止时机须结合操作描述判断}
+\prefixentry{upd}{update}{v. 更新；修改}
+\prefixentry{upp}{upper bound}{n. 上界；不小于所有被考察值的界}
+\entry{uppercase}{adj. 大写的}
+\lettergroup{V}
+\prefixentry{val}{valid}{adj. 合法的；满足规定条件的}
+\entry{value}{n. 值}
+\prefixentry{var}{variable}{n. 变量；adj. 可变的}
+\entry{variance}{n. 方差}
+\prefixentry{vec}{vector}{n. 向量；动态数组容器}
+\prefixentry{ver}{verify}{v. 验证}
+\entry{vertex}{n. 顶点；复数为 vertices}
+\entry{vertex cover}{n. 点覆盖；每条边至少有一个端点属于所选点集}
+\entry{vertex-disjoint}{adj. 点不相交的；是否允许共享端点须看定义}
+\entry{vertical}{adj. 竖直的；纵向的}
+\prefixentry{via}{via}{prep. 经过；通过}
+\prefixentry{vis}{visit}{v. 访问；遍历到}
+\prefixentry{vol}{volume}{n. 体积；容量}
+\lettergroup{W}
+\prefixentry{wal}{walk}{n. 游走；图论中通常允许重复顶点和边}
+\prefixentry{wei}{weight}{n. 权值；重量}
+\entry{weighted}{adj. 带权的}
+\prefixentry{whe}{whenever}{conj. 每当；只要发生……就}
+\entry{whereas}{conj. 而；然而；用于对比两个条件}
+\entry{whether}{conj. 是否；无论是否}
+\prefixentry{whi}{while}{conj. 当……时；只要条件成立就；而}
+\prefixentry{who}{whole}{adj. 整个的}
+\prefixentry{wid}{width}{n. 宽度}
+\prefixentry{wil}{wildcard}{n. 通配符}
+\prefixentry{win}{win}{v. 获胜}
+\entry{winning position}{n. 必胜态；双方最优操作下当前行动者能赢的局面}
+\prefixentry{wit}{within}{prep. 在……以内；具体边界按题目约定}
+\entry{without loss of generality}{adv. 不失一般性}
+\entry{without replacement}{adv. 无放回地抽取；已抽对象不再参与}
+\entry{with replacement}{adv. 有放回地抽取；同一对象可再次抽到}
+\prefixentry{wra}{wrap around}{v. 越过末端后回到开头；循环回绕}
+\lettergroup{X}
+\prefixentry{xor}{xor}{n./v. 异或／进行异或运算}
+\lettergroup{Y}
+\prefixentry{yie}{yield}{v. 产生；得到}
+\lettergroup{Z}
+\prefixentry{zer}{zero-based}{adj. 从零开始编号的}
+\entry{zero-indexed}{adj. 下标从零开始的}
+\prefixentry{zfu}{Z-function}{n. Z 函数；记录各后缀与原串的最长公共前缀长度}
+\end{longtable}
+\end{document}
